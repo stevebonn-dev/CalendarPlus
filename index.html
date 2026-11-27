@@ -42,11 +42,7 @@
       color: inherit;
     }
 
-    button {
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
+    button { background: none; border: none; cursor: pointer; }
 
     .app {
       display: grid;
@@ -57,7 +53,6 @@
 
     .app.inbox-hidden { grid-template-columns: 240px 1fr; }
 
-    /* Sidebar */
     .sidebar {
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
@@ -142,7 +137,6 @@
     .nav-item.active .badge { background: var(--accent-soft); color: #fca5a5; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-    /* Main Workspace */
     .main {
       display: flex;
       flex-direction: column;
@@ -298,15 +292,7 @@
       color: var(--text-secondary);
     }
 
-    .tag-chip {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-    }
-
-    .link-chip {
+    .tag-chip, .link-chip {
       font-size: 11px;
       padding: 2px 7px;
       border-radius: 5px;
@@ -321,7 +307,6 @@
     .del-btn { color: var(--text-muted); font-size: 13px; padding: 2px 6px; border-radius: 4px; }
     .del-btn:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
 
-    /* Tabs & Kanban */
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
     .tab-btn {
       padding: 6px 12px;
@@ -355,7 +340,6 @@
       gap: 8px;
     }
 
-    /* Notes */
     .notes-layout { display: grid; grid-template-columns: 220px 1fr; gap: 14px; min-height: 420px; }
     .note-item {
       padding: 10px;
@@ -391,7 +375,6 @@
       outline: none;
     }
 
-    /* Right Inbox Panel */
     .inbox-panel {
       background: var(--bg-sidebar);
       border-left: 1px solid var(--border);
@@ -458,7 +441,6 @@
 
     .inbox-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -513,7 +495,6 @@
 
     .modal-row:hover { background: var(--bg-elevated); }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 18px;
@@ -571,10 +552,11 @@
         <div class="topbar-title" id="viewTitle">Today</div>
         <div class="topbar-actions">
           <button class="btn btn-primary" onclick="addQuickTaskModal()">+ Task</button>
+          <button class="btn" onclick="syncAllCloud()">Sync Cloud</button>
+          <button class="btn" onclick="openCloudModal()">Cloud</button>
           <button class="btn" onclick="exportJSON()">Export</button>
           <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
           <input id="importFile" type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
-          <button class="btn" onclick="openIntegrationsModal()">Email / WA</button>
           <button class="btn" onclick="toggleInbox()">Inbox</button>
           <button class="btn" onclick="resetDemoData()">Reset</button>
         </div>
@@ -609,19 +591,22 @@
     </div>
   </div>
 
-  <!-- Email & WhatsApp Helper Modal -->
-  <div class="modal-backdrop" id="integrationsModal" onclick="if(event.target===this) closeIntegrationsModal()">
+  <!-- Supabase Cloud Modal -->
+  <div class="modal-backdrop" id="cloudModal" onclick="if(event.target===this) closeCloudModal()">
     <div class="modal" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:15px;">Email & WhatsApp Quick Bridge</strong>
-        <button class="k-btn" onclick="closeIntegrationsModal()">✕</button>
+        <strong style="font-size:15px;">Supabase Cloud & Automation Sync</strong>
+        <button class="k-btn" onclick="closeCloudModal()">✕</button>
       </div>
       <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.5;">
-        Paste JSON items exported from an automation (n8n, Make, or Supabase) to drop them straight into your Inbox, or use the Email/WA buttons on tasks.
+        Stored in this browser's local storage. Syncs your workspace state and pulls new Email/WhatsApp items from <code>inbox_items</code>.
       </p>
-      <textarea id="webhookJsonInput" class="input" rows="4" placeholder='[{"title":"Follow up with client","list":"Work","tag":"Email"}]'></textarea>
+      <input id="sbUrlInput" class="input" placeholder="https://your-project.supabase.co" />
+      <input id="sbKeyInput" class="input" type="password" placeholder="Supabase anon / publishable key" />
+      <input id="sbWorkspaceInput" class="input" placeholder="Workspace ID (default: default)" />
       <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="btn btn-primary" onclick="ingestWebhookJson()">Import into Inbox</button>
+        <button class="btn" onclick="saveCloudConfig(false)">Save Only</button>
+        <button class="btn btn-primary" onclick="saveCloudConfig(true)">Save & Sync Now</button>
       </div>
     </div>
   </div>
@@ -633,7 +618,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "woday_workspace_v2";
+    const STORAGE_KEY = "woday_workspace_v3";
+    const CLOUD_CFG_KEY = "woday_supabase_cfg_v1";
 
     function todayISO() {
       return new Date().toISOString().slice(0, 10);
@@ -677,8 +663,17 @@
       ]
     };
 
-    let lastDeleted = null;
     let toastTimer = null;
+
+    function loadCloudCfg() {
+      try {
+        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)) || { url: "", key: "", workspaceId: "default" };
+      } catch {
+        return { url: "", key: "", workspaceId: "default" };
+      }
+    }
+
+    let cloudCfg = loadCloudCfg();
 
     function loadState() {
       try {
@@ -713,6 +708,90 @@
       toast.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
+    }
+
+    /* Cloud Modal & Supabase REST Helpers */
+    function openCloudModal() {
+      document.getElementById("sbUrlInput").value = cloudCfg.url || "";
+      document.getElementById("sbKeyInput").value = cloudCfg.key || "";
+      document.getElementById("sbWorkspaceInput").value = cloudCfg.workspaceId || "default";
+      document.getElementById("cloudModal").classList.add("open");
+    }
+
+    function closeCloudModal() {
+      document.getElementById("cloudModal").classList.remove("open");
+    }
+
+    async function saveCloudConfig(syncNow) {
+      cloudCfg = {
+        url: document.getElementById("sbUrlInput").value.trim().replace(/\/+$/, ""),
+        key: document.getElementById("sbKeyInput").value.trim(),
+        workspaceId: (document.getElementById("sbWorkspaceInput").value.trim() || "default")
+      };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+      closeCloudModal();
+      showToast("Saved Supabase settings");
+      if (syncNow) await syncAllCloud();
+    }
+
+    function sbHeaders() {
+      return {
+        "apikey": cloudCfg.key,
+        "Authorization": `Bearer ${cloudCfg.key}`,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=representation"
+      };
+    }
+
+    async function syncAllCloud() {
+      if (!cloudCfg.url || !cloudCfg.key) {
+        openCloudModal();
+        showToast("Enter your Supabase URL and key first");
+        return;
+      }
+
+      try {
+        // 1. Pull unprocessed automation items (Email / WhatsApp / Webhooks)
+        const qUrl = `${cloudCfg.url}/rest/v1/inbox_items?workspace_id=eq.${encodeURIComponent(cloudCfg.workspaceId)}&processed=eq.false&order=created_at.asc`;
+        const qRes = await fetch(qUrl, { headers: sbHeaders() });
+        if (!qRes.ok) throw new Error(`Inbox pull failed (${qRes.status})`);
+        const incoming = await qRes.json();
+
+        let pulledCount = 0;
+        for (const row of incoming) {
+          state.inbox.unshift({
+            id: "sb_" + row.id,
+            title: row.title,
+            list: row.list === "Personal" ? "Personal" : "Work",
+            tag: row.tag || row.source || "Synced",
+            date: row.due_date || todayISO(),
+            time: row.due_time || "12:00"
+          });
+          await fetch(`${cloudCfg.url}/rest/v1/inbox_items?id=eq.${encodeURIComponent(row.id)}`, {
+            method: "PATCH",
+            headers: sbHeaders(),
+            body: JSON.stringify({ processed: true })
+          });
+          pulledCount++;
+        }
+
+        // 2. Upsert current workspace state
+        const upRes = await fetch(`${cloudCfg.url}/rest/v1/workspace_state?on_conflict=workspace_id`, {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify({
+            workspace_id: cloudCfg.workspaceId,
+            data: state,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!upRes.ok) throw new Error(`State sync failed (${upRes.status})`);
+
+        saveState();
+        showToast(pulledCount ? `Synced + pulled ${pulledCount} Inbox item(s)` : "Synced with Supabase");
+      } catch (err) {
+        showToast(err.message || "Cloud sync error");
+      }
     }
 
     /* Natural language parser */
@@ -773,10 +852,9 @@
       const idx = state.tasks.findIndex(x => x.id === id);
       if (idx === -1) return;
       const [removed] = state.tasks.splice(idx, 1);
-      lastDeleted = { type: "task", item: removed, idx };
       saveState();
       showToast(`Deleted "${removed.title}"`, () => {
-        state.tasks.splice(lastDeleted.idx, 0, lastDeleted.item);
+        state.tasks.splice(idx, 0, removed);
         saveState();
       });
     }
@@ -802,10 +880,7 @@
       const input = document.getElementById("inboxInput");
       const parsed = parseQuickInput(input.value);
       if (!parsed.title) return;
-      state.inbox.unshift({
-        id: "i_" + Date.now(),
-        ...parsed
-      });
+      state.inbox.unshift({ id: "i_" + Date.now(), ...parsed });
       input.value = "";
       saveState();
     }
@@ -850,12 +925,7 @@
       const raw = prompt("New task (try 'Send deck @Work #Sales tomorrow 16:00'):");
       if (!raw || !raw.trim()) return;
       const parsed = parseQuickInput(raw);
-      state.tasks.unshift({
-        id: "t_" + Date.now(),
-        ...parsed,
-        status: "todo",
-        done: false
-      });
+      state.tasks.unshift({ id: "t_" + Date.now(), ...parsed, status: "todo", done: false });
       saveState();
     }
 
@@ -863,7 +933,6 @@
       document.getElementById("app").classList.toggle("inbox-hidden");
     }
 
-    /* Export / Import */
     function exportJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -893,45 +962,6 @@
       e.target.value = "";
     }
 
-    /* Integrations Modal */
-    function openIntegrationsModal() {
-      document.getElementById("integrationsModal").classList.add("open");
-    }
-
-    function closeIntegrationsModal() {
-      document.getElementById("integrationsModal").classList.remove("open");
-    }
-
-    function ingestWebhookJson() {
-      const raw = document.getElementById("webhookJsonInput").value.trim();
-      if (!raw) return;
-      try {
-        const arr = JSON.parse(raw);
-        const items = Array.isArray(arr) ? arr : [arr];
-        let added = 0;
-        items.forEach((it, i) => {
-          if (it && it.title) {
-            state.inbox.unshift({
-              id: "i_" + Date.now() + "_" + i,
-              title: String(it.title),
-              list: it.list === "Personal" ? "Personal" : "Work",
-              tag: it.tag ? String(it.tag) : "Synced",
-              date: it.date || todayISO(),
-              time: it.time || "12:00"
-            });
-            added++;
-          }
-        });
-        document.getElementById("webhookJsonInput").value = "";
-        closeIntegrationsModal();
-        saveState();
-        showToast(`Added ${added} item(s) to Inbox`);
-      } catch {
-        showToast("Could not parse JSON array/object");
-      }
-    }
-
-    /* Quick Launcher */
     function openLauncher() {
       document.getElementById("launcherModal").classList.add("open");
       const inp = document.getElementById("launcherInput");
@@ -987,7 +1017,7 @@
         modal.classList.contains("open") ? closeLauncher() : openLauncher();
       } else if (e.key === "Escape") {
         closeLauncher();
-        closeIntegrationsModal();
+        closeCloudModal();
       }
     });
 
@@ -999,7 +1029,6 @@
       return `https://api.whatsapp.com/send?text=${encodeURIComponent(title)}`;
     }
 
-    /* Render Functions */
     function renderSidebar() {
       const navItems = [
         { id: "today", icon: "☀️", label: "Today", count: state.tasks.filter(t => t.date === todayISO() && !t.done).length },
@@ -1358,3 +1387,5 @@
   </script>
 </body>
 </html>
+
+Would you like a concrete automation recipe next—for example, how to forward specific emails or WhatsApp messages into inbox_items?
