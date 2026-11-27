@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Woday — Workspace</title>
+  <style>
+    :root {
+      --bg-app: #0c0d10;
+      --bg-sidebar: #111216;
+      --bg-surface: #16181e;
+      --bg-surface-hover: #1d2028;
+      --bg-elevated: #22252f;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 240px 1fr 320px;
+      width: 100%;
+      height: 100vh;
+    }
+
+    .app.inbox-hidden { grid-template-columns: 240px 1fr; }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 10px;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    .k-btn {
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 3px 7px;
+      border-radius: var(--radius-sm);
+    }
+
+    .k-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .nav-item.active { background: var(--bg-elevated); color: var(--text-primary); font-weight: 500; }
+    .nav-item-left { display: flex; align-items: center; gap: 9px; }
+
+    .badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .nav-item.active .badge { background: var(--accent-soft); color: #fca5a5; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Main Workspace */
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg-app);
+    }
+
+    .topbar {
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .topbar-title { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; white-space: nowrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .btn {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-surface-hover); border-color: var(--border-strong); }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { opacity: 0.92; background: var(--text-primary); }
+
+    .content { flex: 1; overflow-y: auto; padding: 22px; }
+    .container { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+
+    .day-pill {
+      padding: 10px 6px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      border: 1px solid transparent;
+    }
+
+    .day-pill:hover { background: var(--bg-surface-hover); }
+    .day-pill.selected { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .day-pill .dow { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+    .day-pill .dom { font-size: 15px; font-weight: 600; margin-top: 3px; }
+    .day-pill.today .dom { color: var(--accent); }
+
+    .summary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .pill-tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .item-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .item-row:hover { border-color: var(--border-strong); }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .check-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+
+    .check-btn.done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #06281e;
+      font-weight: 700;
+    }
+
+    .item-title { font-size: 14px; }
+    .item-title.done { text-decoration: line-through; color: var(--text-muted); }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .link-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .link-chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+    .del-btn { color: var(--text-muted); font-size: 13px; padding: 2px 6px; border-radius: 4px; }
+    .del-btn:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+
+    /* Tabs & Kanban */
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active { background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-strong); font-weight: 500; }
+
+    .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .kanban-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 220px;
+    }
+    .kanban-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Notes */
+    .notes-layout { display: grid; grid-template-columns: 220px 1fr; gap: 14px; min-height: 420px; }
+    .note-item {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .note-item:hover { background: var(--bg-surface-hover); }
+    .note-item.active { background: var(--bg-elevated); border-color: var(--border-strong); }
+
+    .note-editor-title {
+      width: 100%;
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .note-editor-body {
+      width: 100%;
+      min-height: 280px;
+      background: transparent;
+      border: none;
+      resize: vertical;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      outline: none;
+    }
+
+    /* Right Inbox Panel */
+    .inbox-panel {
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .inbox-header {
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .inbox-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .capture-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .hint-text { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+    .input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus { border-color: var(--border-strong); }
+
+    .inbox-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .inbox-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-search {
+      width: 100%;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    .modal-results {
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .modal-row:hover { background: var(--bg-elevated); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 60;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+
+    .toast.show { display: flex; }
+
+    @media (max-width: 980px) {
+      .app, .app.inbox-hidden { grid-template-columns: 1fr; }
+      .sidebar, .inbox-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brand-logo">☀️</div>
+          <span>Woday</span>
+        </div>
+        <button class="k-btn" onclick="openLauncher()" title="Quick Launcher">⌘K</button>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Workspace</div>
+        <div class="nav-list" id="mainNav"></div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Lists</div>
+        <div class="nav-list" id="listNav"></div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Tags</div>
+        <div class="nav-list" id="tagNav"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title" id="viewTitle">Today</div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" onclick="addQuickTaskModal()">+ Task</button>
+          <button class="btn" onclick="exportJSON()">Export</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
+          <input id="importFile" type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+          <button class="btn" onclick="openIntegrationsModal()">Email / WA</button>
+          <button class="btn" onclick="toggleInbox()">Inbox</button>
+          <button class="btn" onclick="resetDemoData()">Reset</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="container" id="viewContainer"></div>
+      </div>
+    </main>
+
+    <aside class="inbox-panel" id="inboxPanel">
+      <div class="inbox-header">
+        <span>Inbox</span>
+        <span class="badge" id="inboxCount">0</span>
+      </div>
+      <div class="inbox-body">
+        <form class="capture-box" onsubmit="handleInboxSubmit(event)">
+          <input id="inboxInput" class="input" placeholder="Try: Call Anna @Work #Urgent tomorrow 14:30" required />
+          <div class="hint-text">Supports <b>@Work</b> / <b>@Personal</b>, <b>#tag</b>, <b>today</b> / <b>tomorrow</b>, and <b>HH:MM</b>.</div>
+          <button type="submit" class="btn btn-primary" style="justify-content:center;">Capture to Inbox</button>
+        </form>
+        <div id="inboxList" class="item-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Quick Launcher Modal -->
+  <div class="modal-backdrop" id="launcherModal" onclick="if(event.target===this) closeLauncher()">
+    <div class="modal">
+      <input id="launcherInput" class="modal-search" placeholder="Search tasks, notes, events or jump to a view..." oninput="renderLauncherResults()" />
+      <div class="modal-results" id="launcherResults"></div>
+    </div>
+  </div>
+
+  <!-- Email & WhatsApp Helper Modal -->
+  <div class="modal-backdrop" id="integrationsModal" onclick="if(event.target===this) closeIntegrationsModal()">
+    <div class="modal" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:15px;">Email & WhatsApp Quick Bridge</strong>
+        <button class="k-btn" onclick="closeIntegrationsModal()">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.5;">
+        Paste JSON items exported from an automation (n8n, Make, or Supabase) to drop them straight into your Inbox, or use the Email/WA buttons on tasks.
+      </p>
+      <textarea id="webhookJsonInput" class="input" rows="4" placeholder='[{"title":"Follow up with client","list":"Work","tag":"Email"}]'></textarea>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-primary" onclick="ingestWebhookJson()">Import into Inbox</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Undo Toast -->
+  <div id="toast" class="toast">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" class="btn" style="padding:3px 8px;">Undo</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "woday_workspace_v2";
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function offsetISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    const DEFAULT_STATE = {
+      activeView: "today",
+      selectedDate: todayISO(),
+      activeFilterList: null,
+      activeFilterTag: null,
+      tasksTab: "list",
+      selectedNoteId: "n1",
+      inbox: [
+        { id: "i1", title: "Review Mark's pull request", list: "Work", tag: "Code", date: todayISO(), time: "15:00" },
+        { id: "i2", title: "Book weekend train tickets", list: "Personal", tag: "Travel", date: offsetISO(1), time: "10:00" }
+      ],
+      tasks: [
+        { id: "t1", title: "Reply to Anna about the kickoff", time: "10:30", date: todayISO(), list: "Work", tag: "Meetings", status: "todo", done: false },
+        { id: "t2", title: "Pushups x100", time: "17:00", date: todayISO(), list: "Personal", tag: "Health", status: "doing", done: false },
+        { id: "t3", title: "Design review with product team", time: "14:00", date: offsetISO(1), list: "Work", tag: "Design", status: "todo", done: false },
+        { id: "t4", title: "Send weekly status summary", time: "09:00", date: todayISO(), list: "Work", tag: "Work", status: "done", done: true }
+      ],
+      events: [
+        { id: "e1", title: "Morning standup", date: todayISO(), time: "09:30", location: "Meet" },
+        { id: "e2", title: "Dinner with Pete", date: todayISO(), time: "19:30", location: "Bistro" }
+      ],
+      habits: [
+        { id: "h1", title: "Daily reading (20m)", streak: 6, doneToday: true },
+        { id: "h2", title: "Inbox zero check", streak: 3, doneToday: false },
+        { id: "h3", title: "Evening stretch", streak: 9, doneToday: true }
+      ],
+      notes: [
+        { id: "n1", title: "Welcome to Woday", body: "Use @Work / @Personal, #tags, today/tomorrow, and HH:MM when capturing items.\n\nClick Mail or WA on any task to share or draft a message quickly." },
+        { id: "n2", title: "Q4 Launch Notes", body: "Focus areas:\n1. Fast local-first performance\n2. Clean keyboard shortcuts\n3. Distraction-free dark UI" }
+      ]
+    };
+
+    let lastDeleted = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function resetDemoData() {
+      state = structuredClone(DEFAULT_STATE);
+      saveState();
+    }
+
+    function showToast(message, undoFn) {
+      const toast = document.getElementById("toast");
+      const btn = document.getElementById("toastUndoBtn");
+      document.getElementById("toastText").textContent = message;
+      btn.style.display = undoFn ? "inline-flex" : "none";
+      btn.onclick = () => {
+        if (undoFn) undoFn();
+        toast.classList.remove("show");
+      };
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
+    }
+
+    /* Natural language parser */
+    function parseQuickInput(rawText) {
+      let text = rawText.trim();
+      let list = "Work";
+      let tag = "General";
+      let date = state.selectedDate || todayISO();
+      let time = "12:00";
+
+      const listMatch = text.match(/@(work|personal)\b/i);
+      if (listMatch) {
+        list = listMatch[1][0].toUpperCase() + listMatch[1].slice(1).toLowerCase();
+        text = text.replace(listMatch[0], "");
+      }
+
+      const tagMatch = text.match(/#([a-zA-Z0-9_-]+)/);
+      if (tagMatch) {
+        tag = tagMatch[1];
+        text = text.replace(tagMatch[0], "");
+      }
+
+      if (/\btomorrow\b/i.test(text)) {
+        date = offsetISO(1);
+        text = text.replace(/\btomorrow\b/i, "");
+      } else if (/\btoday\b/i.test(text)) {
+        date = todayISO();
+        text = text.replace(/\btoday\b/i, "");
+      }
+
+      const timeMatch = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+      if (timeMatch) {
+        const hh = timeMatch[1].padStart(2, "0");
+        time = `${hh}:${timeMatch[2]}`;
+        text = text.replace(timeMatch[0], "");
+      }
+
+      const cleanTitle = text.replace(/\s+/g, " ").trim() || rawText.trim();
+      return { title: cleanTitle, list, tag, date, time };
+    }
+
+    function setView(view, opts = {}) {
+      state.activeView = view;
+      state.activeFilterList = opts.list ?? null;
+      state.activeFilterTag = opts.tag ?? null;
+      saveState();
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      t.status = t.done ? "done" : "todo";
+      saveState();
+    }
+
+    function deleteTask(id) {
+      const idx = state.tasks.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.tasks.splice(idx, 1);
+      lastDeleted = { type: "task", item: removed, idx };
+      saveState();
+      showToast(`Deleted "${removed.title}"`, () => {
+        state.tasks.splice(lastDeleted.idx, 0, lastDeleted.item);
+        saveState();
+      });
+    }
+
+    function setTaskStatus(id, status) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = status;
+      t.done = status === "done";
+      saveState();
+    }
+
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      h.doneToday = !h.doneToday;
+      h.streak += h.doneToday ? 1 : -1;
+      saveState();
+    }
+
+    function handleInboxSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("inboxInput");
+      const parsed = parseQuickInput(input.value);
+      if (!parsed.title) return;
+      state.inbox.unshift({
+        id: "i_" + Date.now(),
+        ...parsed
+      });
+      input.value = "";
+      saveState();
+    }
+
+    function promoteInbox(id, target) {
+      const idx = state.inbox.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [item] = state.inbox.splice(idx, 1);
+
+      if (target === "today") {
+        state.tasks.unshift({
+          id: "t_" + Date.now(),
+          title: item.title,
+          time: item.time || "12:00",
+          date: item.date || todayISO(),
+          list: item.list || "Work",
+          tag: item.tag || "General",
+          status: "todo",
+          done: false
+        });
+      } else if (target === "note") {
+        const noteId = "n_" + Date.now();
+        state.notes.unshift({ id: noteId, title: item.title, body: "" });
+        state.selectedNoteId = noteId;
+        state.activeView = "notes";
+      }
+      saveState();
+    }
+
+    function deleteInbox(id) {
+      const idx = state.inbox.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.inbox.splice(idx, 1);
+      saveState();
+      showToast("Removed inbox item", () => {
+        state.inbox.splice(idx, 0, removed);
+        saveState();
+      });
+    }
+
+    function addQuickTaskModal() {
+      const raw = prompt("New task (try 'Send deck @Work #Sales tomorrow 16:00'):");
+      if (!raw || !raw.trim()) return;
+      const parsed = parseQuickInput(raw);
+      state.tasks.unshift({
+        id: "t_" + Date.now(),
+        ...parsed,
+        status: "todo",
+        done: false
+      });
+      saveState();
+    }
+
+    function toggleInbox() {
+      document.getElementById("app").classList.toggle("inbox-hidden");
+    }
+
+    /* Export / Import */
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `woday-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported workspace JSON");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          state = { ...DEFAULT_STATE, ...data };
+          saveState();
+          showToast("Imported workspace JSON");
+        } catch {
+          showToast("Invalid JSON file");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    /* Integrations Modal */
+    function openIntegrationsModal() {
+      document.getElementById("integrationsModal").classList.add("open");
+    }
+
+    function closeIntegrationsModal() {
+      document.getElementById("integrationsModal").classList.remove("open");
+    }
+
+    function ingestWebhookJson() {
+      const raw = document.getElementById("webhookJsonInput").value.trim();
+      if (!raw) return;
+      try {
+        const arr = JSON.parse(raw);
+        const items = Array.isArray(arr) ? arr : [arr];
+        let added = 0;
+        items.forEach((it, i) => {
+          if (it && it.title) {
+            state.inbox.unshift({
+              id: "i_" + Date.now() + "_" + i,
+              title: String(it.title),
+              list: it.list === "Personal" ? "Personal" : "Work",
+              tag: it.tag ? String(it.tag) : "Synced",
+              date: it.date || todayISO(),
+              time: it.time || "12:00"
+            });
+            added++;
+          }
+        });
+        document.getElementById("webhookJsonInput").value = "";
+        closeIntegrationsModal();
+        saveState();
+        showToast(`Added ${added} item(s) to Inbox`);
+      } catch {
+        showToast("Could not parse JSON array/object");
+      }
+    }
+
+    /* Quick Launcher */
+    function openLauncher() {
+      document.getElementById("launcherModal").classList.add("open");
+      const inp = document.getElementById("launcherInput");
+      inp.value = "";
+      inp.focus();
+      renderLauncherResults();
+    }
+
+    function closeLauncher() {
+      document.getElementById("launcherModal").classList.remove("open");
+    }
+
+    function renderLauncherResults() {
+      const q = document.getElementById("launcherInput").value.trim().toLowerCase();
+      const container = document.getElementById("launcherResults");
+      const entries = [
+        ...["today", "upcoming", "calendar", "tasks", "notes"].map(v => ({
+          label: "Go to " + v[0].toUpperCase() + v.slice(1),
+          meta: "View",
+          action: () => setView(v)
+        })),
+        ...state.tasks.map(t => ({
+          label: t.title,
+          meta: `Task · ${t.list}`,
+          action: () => setView("tasks")
+        })),
+        ...state.notes.map(n => ({
+          label: n.title,
+          meta: "Note",
+          action: () => { state.selectedNoteId = n.id; setView("notes"); }
+        }))
+      ].filter(item => !q || item.label.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q));
+
+      container.innerHTML = entries.slice(0, 12).map((item, idx) => `
+        <button class="modal-row" data-idx="${idx}">
+          <span>${escapeHTML(item.label)}</span>
+          <span class="tag-chip">${escapeHTML(item.meta)}</span>
+        </button>
+      `).join("") || `<div style="padding:12px;color:var(--text-muted);font-size:13px;">No matches found.</div>`;
+
+      container.querySelectorAll(".modal-row").forEach((btn, idx) => {
+        btn.onclick = () => {
+          entries[idx].action();
+          closeLauncher();
+        };
+      });
+    }
+
+    document.addEventListener("keydown", e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const modal = document.getElementById("launcherModal");
+        modal.classList.contains("open") ? closeLauncher() : openLauncher();
+      } else if (e.key === "Escape") {
+        closeLauncher();
+        closeIntegrationsModal();
+      }
+    });
+
+    function mailLinkFor(title) {
+      return `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent("Follow-up regarding: " + title)}`;
+    }
+
+    function waLinkFor(title) {
+      return `https://api.whatsapp.com/send?text=${encodeURIComponent(title)}`;
+    }
+
+    /* Render Functions */
+    function renderSidebar() {
+      const navItems = [
+        { id: "today", icon: "☀️", label: "Today", count: state.tasks.filter(t => t.date === todayISO() && !t.done).length },
+        { id: "upcoming", icon: "🗓️", label: "Upcoming", count: state.tasks.filter(t => t.date > todayISO() && !t.done).length },
+        { id: "calendar", icon: "📅", label: "Calendar", count: state.events.length },
+        { id: "tasks", icon: "✅", label: "Tasks", count: state.tasks.filter(t => !t.done).length },
+        { id: "notes", icon: "📝", label: "Notes", count: state.notes.length }
+      ];
+
+      document.getElementById("mainNav").innerHTML = navItems.map(n => `
+        <button class="nav-item ${state.activeView === n.id && !state.activeFilterList && !state.activeFilterTag ? "active" : ""}" onclick="setView('${n.id}')">
+          <span class="nav-item-left"><span>${n.icon}</span><span>${n.label}</span></span>
+          <span class="badge">${n.count}</span>
+        </button>
+      `).join("");
+
+      const lists = [
+        { name: "Work", color: "#38bdf8" },
+        { name: "Personal", color: "#10b981" }
+      ];
+
+      document.getElementById("listNav").innerHTML = lists.map(l => `
+        <button class="nav-item ${state.activeFilterList === l.name ? "active" : ""}" onclick="setView('tasks', { list: '${l.name}' })">
+          <span class="nav-item-left"><span class="dot" style="background:${l.color}"></span><span>${l.name}</span></span>
+        </button>
+      `).join("");
+
+      const tags = [...new Set(state.tasks.map(t => t.tag).filter(Boolean))];
+      document.getElementById("tagNav").innerHTML = tags.map(tag => `
+        <button class="nav-item ${state.activeFilterTag === tag ? "active" : ""}" onclick="setView('tasks', { tag: '${escapeAttr(tag)}' })">
+          <span class="nav-item-left"><span style="color:var(--text-muted)">#</span><span>${escapeHTML(tag)}</span></span>
+        </button>
+      `).join("");
+    }
+
+    function renderInbox() {
+      document.getElementById("inboxCount").textContent = state.inbox.length;
+      const listEl = document.getElementById("inboxList");
+      if (!state.inbox.length) {
+        listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12.5px;text-align:center;padding:20px 8px;">Inbox is clear.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.inbox.map(item => `
+        <div class="inbox-item">
+          <div style="font-weight:500;">${escapeHTML(item.title)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${escapeHTML(item.list)} · #${escapeHTML(item.tag || "General")} · ${escapeHTML(item.date || todayISO())}</div>
+          <div class="inbox-actions">
+            <button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="promoteInbox('${item.id}', 'today')">→ Task</button>
+            <button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="promoteInbox('${item.id}', 'note')">→ Note</button>
+            <a class="link-chip" href="${waLinkFor(item.title)}" target="_blank" rel="noopener">WA</a>
+            <button class="del-btn" onclick="deleteInbox('${item.id}')">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTaskRow(t) {
+      return `
+        <div class="item-row">
+          <div class="item-left">
+            <button class="check-btn ${t.done ? "done" : ""}" onclick="toggleTask('${t.id}')">${t.done ? "✓" : ""}</button>
+            <div class="item-title ${t.done ? "done" : ""}">${escapeHTML(t.title)}</div>
+          </div>
+          <div class="item-meta">
+            ${t.time ? `<span>${escapeHTML(t.time)}</span>` : ""}
+            <span class="tag-chip">${escapeHTML(t.list)}</span>
+            ${t.tag ? `<span class="tag-chip">#${escapeHTML(t.tag)}</span>` : ""}
+            <a class="link-chip" href="${mailLinkFor(t.title)}" title="Draft Email">Mail</a>
+            <a class="link-chip" href="${waLinkFor(t.title)}" target="_blank" rel="noopener" title="Share via WhatsApp">WA</a>
+            <button class="del-btn" onclick="deleteTask('${t.id}')">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTodayView() {
+      document.getElementById("viewTitle").textContent = "Today";
+      const base = new Date();
+      const dayOfWeek = base.getDay();
+      const monday = new Date(base);
+      monday.setDate(base.getDate() - ((dayOfWeek + 6) % 7));
+
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        return {
+          iso,
+          dow: d.toLocaleDateString(undefined, { weekday: "short" }),
+          dom: d.getDate(),
+          isToday: iso === todayISO()
+        };
+      });
+
+      const activeDate = state.selectedDate || todayISO();
+      const dayTasks = state.tasks.filter(t => t.date === activeDate);
+      const dayEvents = state.events.filter(e => e.date === activeDate);
+      const doneCount = dayTasks.filter(t => t.done).length;
+
+      return `
+        <div class="card">
+          <div class="week-strip">
+            ${days.map(d => `
+              <button class="day-pill ${d.isToday ? "today" : ""} ${activeDate === d.iso ? "selected" : ""}" onclick="state.selectedDate='${d.iso}'; saveState();">
+                <div class="dow">${d.dow}</div>
+                <div class="dom">${d.dom}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="summary-banner">
+          <span><strong>${dayTasks.length - doneCount}</strong> tasks remaining and <strong>${dayEvents.length}</strong> events on ${activeDate}.</span>
+          <span class="pill-tag">${doneCount}/${dayTasks.length} completed</span>
+        </div>
+
+        <div>
+          <div class="section-header"><span class="section-title">Events</span></div>
+          <div class="item-list">
+            ${dayEvents.length ? dayEvents.map(ev => `
+              <div class="item-row">
+                <div class="item-left">
+                  <span style="color:var(--accent);">●</span>
+                  <span class="item-title">${escapeHTML(ev.title)}</span>
+                </div>
+                <div class="item-meta">
+                  <span>${escapeHTML(ev.time)}</span>
+                  <span class="tag-chip">${escapeHTML(ev.location)}</span>
+                </div>
+              </div>
+            `).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">No events scheduled for this day.</div>`}
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header">
+            <span class="section-title">Tasks</span>
+            <button class="btn" onclick="addQuickTaskModal()">+ Add Task</button>
+          </div>
+          <div class="item-list">
+            ${dayTasks.length ? dayTasks.map(renderTaskRow).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">No tasks for this day.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUpcomingView() {
+      document.getElementById("viewTitle").textContent = "Upcoming";
+      const upcoming = state.tasks
+        .filter(t => t.date >= todayISO())
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      return `
+        <div class="section-header">
+          <span class="section-title">Scheduled Tasks</span>
+          <button class="btn" onclick="addQuickTaskModal()">+ Add Task</button>
+        </div>
+        <div class="item-list">
+          ${upcoming.length ? upcoming.map(t => `
+            <div class="item-row">
+              <div class="item-left">
+                <button class="check-btn ${t.done ? "done" : ""}" onclick="toggleTask('${t.id}')">${t.done ? "✓" : ""}</button>
+                <span class="item-title ${t.done ? "done" : ""}">${escapeHTML(t.title)}</span>
+              </div>
+              <div class="item-meta">
+                <span>${escapeHTML(t.date)}</span>
+                <span class="tag-chip">${escapeHTML(t.list)}</span>
+              </div>
+            </div>
+          `).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">Nothing upcoming.</div>`}
+        </div>
+      `;
+    }
+
+    function renderCalendarView() {
+      document.getElementById("viewTitle").textContent = "Calendar";
+      return `
+        <div class="section-header">
+          <span class="section-title">All Events</span>
+          <button class="btn" onclick="addEventPrompt()">+ New Event</button>
+        </div>
+        <div class="item-list">
+          ${state.events.map(ev => `
+            <div class="item-row">
+              <div class="item-left">
+                <span style="color:var(--sky);">◆</span>
+                <div>
+                  <div class="item-title">${escapeHTML(ev.title)}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">${escapeHTML(ev.date)} at ${escapeHTML(ev.time)}</div>
+                </div>
+              </div>
+              <div class="item-meta">
+                <span class="tag-chip">${escapeHTML(ev.location)}</span>
+                <button class="del-btn" onclick="state.events = state.events.filter(x => x.id !== '${ev.id}'); saveState();">✕</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function addEventPrompt() {
+      const title = prompt("Event title:");
+      if (!title || !title.trim()) return;
+      state.events.push({
+        id: "e_" + Date.now(),
+        title: title.trim(),
+        date: todayISO(),
+        time: "16:00",
+        location: "Calendar"
+      });
+      saveState();
+    }
+
+    function renderTasksView() {
+      const heading = state.activeFilterList
+        ? `Tasks · ${state.activeFilterList}`
+        : state.activeFilterTag
+          ? `Tasks · #${state.activeFilterTag}`
+          : "Tasks";
+      document.getElementById("viewTitle").textContent = heading;
+
+      const filtered = state.tasks.filter(t => {
+        if (state.activeFilterList && t.list !== state.activeFilterList) return false;
+        if (state.activeFilterTag && t.tag !== state.activeFilterTag) return false;
+        return true;
+      });
+
+      const tabsHtml = `
+        <div class="tabs">
+          <button class="tab-btn ${state.tasksTab === "list" ? "active" : ""}" onclick="state.tasksTab='list'; saveState();">List</button>
+          <button class="tab-btn ${state.tasksTab === "kanban" ? "active" : ""}" onclick="state.tasksTab='kanban'; saveState();">Kanban</button>
+          <button class="tab-btn ${state.tasksTab === "habits" ? "active" : ""}" onclick="state.tasksTab='habits'; saveState();">Habits</button>
+        </div>
+      `;
+
+      if (state.tasksTab === "kanban") {
+        const cols = [
+          { key: "todo", label: "To Do" },
+          { key: "doing", label: "In Progress" },
+          { key: "done", label: "Done" }
+        ];
+        return tabsHtml + `
+          <div class="kanban">
+            ${cols.map(col => `
+              <div class="kanban-col">
+                <div class="section-title">${col.label}</div>
+                ${filtered.filter(t => (t.status || (t.done ? "done" : "todo")) === col.key).map(t => `
+                  <div class="kanban-card">
+                    <div style="font-weight:500;">${escapeHTML(t.title)}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <span class="tag-chip">${escapeHTML(t.list)}</span>
+                      <select class="input" style="width:auto;padding:3px 6px;font-size:11.5px;" onchange="setTaskStatus('${t.id}', this.value)">
+                        <option value="todo" ${col.key === "todo" ? "selected" : ""}>To Do</option>
+                        <option value="doing" ${col.key === "doing" ? "selected" : ""}>Doing</option>
+                        <option value="done" ${col.key === "done" ? "selected" : ""}>Done</option>
+                      </select>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (state.tasksTab === "habits") {
+        return tabsHtml + `
+          <div class="item-list">
+            ${state.habits.map(h => `
+              <div class="item-row">
+                <div class="item-left">
+                  <button class="check-btn ${h.doneToday ? "done" : ""}" onclick="toggleHabit('${h.id}')">${h.doneToday ? "✓" : ""}</button>
+                  <span class="item-title">${escapeHTML(h.title)}</span>
+                </div>
+                <div class="item-meta">
+                  <span class="tag-chip">🔥 ${h.streak}d streak</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      return tabsHtml + `<div class="item-list">${filtered.length ? filtered.map(renderTaskRow).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">No matching tasks.</div>`}</div>`;
+    }
+
+    function renderNotesView() {
+      document.getElementById("viewTitle").textContent = "Notes";
+      const activeNote = state.notes.find(n => n.id === state.selectedNoteId) || state.notes[0];
+
+      return `
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn" onclick="createNote()">+ New Note</button>
+        </div>
+        <div class="notes-layout">
+          <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:10px;">
+            ${state.notes.map(n => `
+              <button class="note-item ${activeNote && n.id === activeNote.id ? "active" : ""}" onclick="state.selectedNoteId='${n.id}'; saveState();">
+                <span style="font-size:13.5px;font-weight:500;">${escapeHTML(n.title || "Untitled")}</span>
+                <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML((n.body || "").split("\n")[0] || "Empty note")}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="card">
+            ${activeNote ? `
+              <input class="note-editor-title" value="${escapeAttr(activeNote.title)}" oninput="updateNoteField('${activeNote.id}', 'title', this.value)" placeholder="Note title..." />
+              <textarea class="note-editor-body" oninput="updateNoteField('${activeNote.id}', 'body', this.value)" placeholder="Start writing...">${escapeHTML(activeNote.body)}</textarea>
+            ` : `<div style="color:var(--text-muted);">No notes yet.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function createNote() {
+      const id = "n_" + Date.now();
+      state.notes.unshift({ id, title: "Untitled Note", body: "" });
+      state.selectedNoteId = id;
+      saveState();
+    }
+
+    function updateNoteField(id, field, value) {
+      const n = state.notes.find(x => x.id === id);
+      if (!n) return;
+      n[field] = value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderSidebar();
+    }
+
+    function render() {
+      renderSidebar();
+      renderInbox();
+      const vc = document.getElementById("viewContainer");
+
+      if (state.activeView === "today") vc.innerHTML = renderTodayView();
+      else if (state.activeView === "upcoming") vc.innerHTML = renderUpcomingView();
+      else if (state.activeView === "calendar") vc.innerHTML = renderCalendarView();
+      else if (state.activeView === "tasks") vc.innerHTML = renderTasksView();
+      else if (state.activeView === "notes") vc.innerHTML = renderNotesView();
+      else vc.innerHTML = renderTodayView();
+    }
+
+    function escapeHTML(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str = "") {
+      return escapeHTML(str).replace(/'/g, "&#39;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
