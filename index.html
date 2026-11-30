@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Woday — Workspace</title>
+  <title>YourDay — Workspace</title>
   <style>
     :root {
       --bg-app: #0c0d10;
@@ -42,7 +42,11 @@
       color: inherit;
     }
 
-    button { background: none; border: none; cursor: pointer; }
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
 
     .app {
       display: grid;
@@ -53,6 +57,7 @@
 
     .app.inbox-hidden { grid-template-columns: 240px 1fr; }
 
+    /* Sidebar */
     .sidebar {
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
@@ -137,6 +142,7 @@
     .nav-item.active .badge { background: var(--accent-soft); color: #fca5a5; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
+    /* Main Workspace */
     .main {
       display: flex;
       flex-direction: column;
@@ -292,7 +298,15 @@
       color: var(--text-secondary);
     }
 
-    .tag-chip, .link-chip {
+    .tag-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+
+    .link-chip {
       font-size: 11px;
       padding: 2px 7px;
       border-radius: 5px;
@@ -307,6 +321,7 @@
     .del-btn { color: var(--text-muted); font-size: 13px; padding: 2px 6px; border-radius: 4px; }
     .del-btn:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
 
+    /* Tabs & Kanban */
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
     .tab-btn {
       padding: 6px 12px;
@@ -340,6 +355,7 @@
       gap: 8px;
     }
 
+    /* Notes */
     .notes-layout { display: grid; grid-template-columns: 220px 1fr; gap: 14px; min-height: 420px; }
     .note-item {
       padding: 10px;
@@ -375,6 +391,7 @@
       outline: none;
     }
 
+    /* Right Inbox Panel */
     .inbox-panel {
       background: var(--bg-sidebar);
       border-left: 1px solid var(--border);
@@ -441,6 +458,7 @@
 
     .inbox-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -495,6 +513,7 @@
 
     .modal-row:hover { background: var(--bg-elevated); }
 
+    /* Toast */
     .toast {
       position: fixed;
       bottom: 18px;
@@ -514,9 +533,42 @@
 
     .toast.show { display: flex; }
 
+    button:focus-visible, a:focus-visible, .input:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+    .input { color-scheme: dark; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); background: var(--bg-surface); }
+    .chip.on { background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-strong); }
+    .inbox-item.fresh { border-color: var(--sky); }
+    .inbox-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text-secondary); }
+    .snip { font-size: 12px; color: var(--text-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .new-pill { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--sky); color: #06222e; font-weight: 700; }
+    .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+    .conn-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow { font-size: 11px; color: var(--text-muted); text-align: center; padding: 4px 0; }
+    .cal-cell { aspect-ratio: 1.3; border-radius: var(--radius-sm); border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; }
+    .cal-cell:hover { background: var(--bg-surface-hover); }
+    .cal-cell.today { color: var(--accent); font-weight: 700; }
+    .cal-cell.selected { background: var(--bg-elevated); border-color: var(--border-strong); }
+    .cal-dots { display: flex; gap: 3px; height: 5px; }
+    .cal-dots i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+    .modal-row.sel { background: var(--bg-elevated); }
+    .inbox-close, .bottom-nav { display: none; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    @media (min-width: 981px) { .app.inbox-hidden .inbox-panel { display: none; } }
     @media (max-width: 980px) {
       .app, .app.inbox-hidden { grid-template-columns: 1fr; }
-      .sidebar, .inbox-panel { display: none; }
+      .sidebar { display: none; }
+      .inbox-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(390px, 100%); z-index: 40; transform: translateX(100%); transition: transform .2s; }
+      .app.inbox-open .inbox-panel { transform: none; box-shadow: -20px 0 50px rgba(0,0,0,.5); }
+      .inbox-close { display: inline-block; }
+      .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg-sidebar); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+      .bottom-nav button { flex: 1; padding: 8px 0; font-size: 10.5px; color: var(--text-secondary); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+      .bottom-nav button.active { color: var(--text-primary); }
+      .content { padding: 14px 14px 84px; }
+      .kanban, .notes-layout { grid-template-columns: 1fr; }
+      .item-row { flex-wrap: wrap; }
     }
   </style>
 </head>
@@ -526,7 +578,7 @@
       <div class="brand">
         <div class="brand-left">
           <div class="brand-logo">☀️</div>
-          <span>Woday</span>
+          <span>YourDay</span>
         </div>
         <button class="k-btn" onclick="openLauncher()" title="Quick Launcher">⌘K</button>
       </div>
@@ -552,12 +604,11 @@
         <div class="topbar-title" id="viewTitle">Today</div>
         <div class="topbar-actions">
           <button class="btn btn-primary" onclick="addQuickTaskModal()">+ Task</button>
-          <button class="btn" onclick="syncAllCloud()">Sync Cloud</button>
-          <button class="btn" onclick="openCloudModal()">Cloud</button>
           <button class="btn" onclick="exportJSON()">Export</button>
           <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
           <input id="importFile" type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
-          <button class="btn" onclick="toggleInbox()">Inbox</button>
+          <button class="btn" onclick="openIntegrationsModal()">Mail &amp; WhatsApp</button>
+          <button class="btn" id="inboxBtn" onclick="toggleInbox()">Inbox</button>
           <button class="btn" onclick="resetDemoData()">Reset</button>
         </div>
       </header>
@@ -570,9 +621,14 @@
     <aside class="inbox-panel" id="inboxPanel">
       <div class="inbox-header">
         <span>Inbox</span>
-        <span class="badge" id="inboxCount">0</span>
+        <span style="display:flex;gap:6px;align-items:center;">
+          <span class="badge" id="inboxCount">0</span>
+          <button class="k-btn" onclick="runChecks(true)" title="Check mail and WhatsApp now" aria-label="Check now">⟳</button>
+          <button class="k-btn inbox-close" onclick="toggleInbox()" aria-label="Close inbox">✕</button>
+        </span>
       </div>
       <div class="inbox-body">
+        <div id="inboxFilters" class="chips"></div>
         <form class="capture-box" onsubmit="handleInboxSubmit(event)">
           <input id="inboxInput" class="input" placeholder="Try: Call Anna @Work #Urgent tomorrow 14:30" required />
           <div class="hint-text">Supports <b>@Work</b> / <b>@Personal</b>, <b>#tag</b>, <b>today</b> / <b>tomorrow</b>, and <b>HH:MM</b>.</div>
@@ -586,30 +642,67 @@
   <!-- Quick Launcher Modal -->
   <div class="modal-backdrop" id="launcherModal" onclick="if(event.target===this) closeLauncher()">
     <div class="modal">
-      <input id="launcherInput" class="modal-search" placeholder="Search tasks, notes, events or jump to a view..." oninput="renderLauncherResults()" />
+      <input id="launcherInput" class="modal-search" placeholder="Search tasks, notes, events or jump to a view..." oninput="renderLauncherResults()" onkeydown="launcherKey(event)" />
       <div class="modal-results" id="launcherResults"></div>
     </div>
   </div>
 
-  <!-- Supabase Cloud Modal -->
-  <div class="modal-backdrop" id="cloudModal" onclick="if(event.target===this) closeCloudModal()">
-    <div class="modal" style="padding:18px; display:flex; flex-direction:column; gap:12px;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:15px;">Supabase Cloud & Automation Sync</strong>
-        <button class="k-btn" onclick="closeCloudModal()">✕</button>
+  <!-- Mail & WhatsApp connectors -->
+  <div class="modal-backdrop" id="integrationsModal" onclick="if(event.target===this) closeIntegrationsModal()">
+    <div class="modal" style="max-width:640px;max-height:84vh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:15px;">Mail &amp; WhatsApp in your Inbox</strong>
+        <button class="k-btn" onclick="closeIntegrationsModal()" aria-label="Close">✕</button>
       </div>
-      <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.5;">
-        Stored in this browser's local storage. Syncs your workspace state and pulls new Email/WhatsApp items from <code>inbox_items</code>.
-      </p>
-      <input id="sbUrlInput" class="input" placeholder="https://your-project.supabase.co" />
-      <input id="sbKeyInput" class="input" type="password" placeholder="Supabase anon / publishable key" />
-      <input id="sbWorkspaceInput" class="input" placeholder="Workspace ID (default: default)" />
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
-        <button class="btn" onclick="saveCloudConfig(false)">Save Only</button>
-        <button class="btn btn-primary" onclick="saveCloudConfig(true)">Save & Sync Now</button>
+
+      <div class="conn-card">
+        <div class="row" style="justify-content:space-between;"><strong style="font-size:13px;">✉️ Gmail — automatic check</strong><span class="hint-text" id="st_gmail"></span></div>
+        <input id="gClientId" class="input" placeholder="Google OAuth Client ID (…apps.googleusercontent.com)" autocomplete="off" />
+        <input id="gQuery" class="input" placeholder="Gmail search, e.g. in:inbox is:unread newer_than:7d" />
+        <div class="row">
+          <button class="btn btn-primary" onclick="connectGmailClick()">Connect Gmail</button>
+          <button class="btn" onclick="disconnectGmail()">Disconnect</button>
+          <span class="hint-text">Read-only access. Needs http://localhost or https:// (not a double-clicked file).</span>
+        </div>
       </div>
+
+      <div class="conn-card">
+        <div class="row" style="justify-content:space-between;"><strong style="font-size:13px;">🔗 Feed URL — WhatsApp, GMX, web.de, Outlook, IMAP …</strong><span class="hint-text" id="st_feed"></span></div>
+        <input id="fUrl" class="input" placeholder="https://YOUR-PROJECT.supabase.co/rest/v1/inbox_items?select=*&order=received_at.desc&limit=30" autocomplete="off" />
+        <textarea id="fHeaders" class="input" rows="2" placeholder='Optional headers as JSON, e.g. {"apikey":"…","Authorization":"Bearer …"}'></textarea>
+        <div class="hint-text">The URL must return a JSON list like [{"id":1,"source":"whatsapp","sender":"Anna","phone":"4917…","subject":"","body":"Text","received_at":"2026-11-30T09:00:00Z"}]. Use a read-only key only; it is stored in this browser.</div>
+      </div>
+
+      <div class="row">
+        <span style="font-size:13px;">Check every</span>
+        <select id="cInterval" class="input" style="width:auto;">
+          <option value="0">Off (manual only)</option><option value="1">1 minute</option><option value="2">2 minutes</option>
+          <option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option>
+        </select>
+        <button class="btn btn-primary" style="margin-left:auto;" onclick="saveConnSettings()">Save &amp; check now</button>
+      </div>
+
+      <details>
+        <summary style="font-size:12.5px;color:var(--text-secondary);cursor:pointer;">Manual import (paste JSON)</summary>
+        <textarea id="webhookJsonInput" class="input" rows="3" style="margin-top:8px;" placeholder='[{"title":"Follow up with client","list":"Work","tag":"Email"}]'></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="btn" onclick="ingestWebhookJson()">Import into Inbox</button></div>
+      </details>
     </div>
   </div>
+
+  <!-- Task / event form -->
+  <div class="modal-backdrop" id="formModal" onclick="if(event.target===this) closeForm()">
+    <form class="modal" style="padding:18px;display:flex;flex-direction:column;gap:12px;" onsubmit="submitForm(event)">
+      <strong id="formTitle" style="font-size:15px;"></strong>
+      <div id="formFields" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn" onclick="closeForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
 
   <!-- Undo Toast -->
   <div id="toast" class="toast">
@@ -618,18 +711,19 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "woday_workspace_v3";
-    const CLOUD_CFG_KEY = "woday_supabase_cfg_v1";
+    const STORAGE_KEY = "yourday_workspace_v2";
 
-    function todayISO() {
-      return new Date().toISOString().slice(0, 10);
+    function isoOf(d) {
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
     }
-
+    function todayISO() { return isoOf(new Date()); }
     function offsetISO(days) {
       const d = new Date();
       d.setDate(d.getDate() + days);
-      return d.toISOString().slice(0, 10);
+      return isoOf(d);
     }
+    const byTime = (a, b) => ((a.date || "") + (a.time || "")).localeCompare((b.date || "") + (b.time || ""));
 
     const DEFAULT_STATE = {
       activeView: "today",
@@ -638,6 +732,14 @@
       activeFilterTag: null,
       tasksTab: "list",
       selectedNoteId: "n1",
+      calMonth: null,
+      inboxFilter: "all",
+      seen: [],
+      conn: {
+        interval: 5,
+        gmail: { clientId: "", query: "in:inbox is:unread newer_than:7d", connected: false },
+        feed: { url: "", headers: "" }
+      },
       inbox: [
         { id: "i1", title: "Review Mark's pull request", list: "Work", tag: "Code", date: todayISO(), time: "15:00" },
         { id: "i2", title: "Book weekend train tickets", list: "Personal", tag: "Travel", date: offsetISO(1), time: "10:00" }
@@ -658,41 +760,51 @@
         { id: "h3", title: "Evening stretch", streak: 9, doneToday: true }
       ],
       notes: [
-        { id: "n1", title: "Welcome to Woday", body: "Use @Work / @Personal, #tags, today/tomorrow, and HH:MM when capturing items.\n\nClick Mail or WA on any task to share or draft a message quickly." },
+        { id: "n1", title: "Welcome to YourDay", body: "Use @Work / @Personal, #tags, today/tomorrow, and HH:MM when capturing items.\n\nClick Mail or WA on any task to share or draft a message quickly." },
         { id: "n2", title: "Q4 Launch Notes", body: "Focus areas:\n1. Fast local-first performance\n2. Clean keyboard shortcuts\n3. Distraction-free dark UI" }
       ]
     };
 
     let toastTimer = null;
 
-    function loadCloudCfg() {
-      try {
-        return JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)) || { url: "", key: "", workspaceId: "default" };
-      } catch {
-        return { url: "", key: "", workspaceId: "default" };
-      }
+    function normalize(saved) {
+      const D = structuredClone(DEFAULT_STATE);
+      const o = { ...D, ...(saved && typeof saved === "object" ? saved : {}) };
+      ["inbox", "tasks", "events", "habits", "notes", "seen"].forEach(k => { if (!Array.isArray(o[k])) o[k] = D[k]; });
+      const c = o.conn || {};
+      o.conn = { ...D.conn, ...c, gmail: { ...D.conn.gmail, ...c.gmail }, feed: { ...D.conn.feed, ...c.feed } };
+      o.selectedDate = todayISO();
+      const t = todayISO(), y = offsetISO(-1);
+      o.habits.forEach(h => {
+        if (h.doneToday && !h.lastDate) h.lastDate = t;
+        if (h.lastDate && h.lastDate !== t) { if (h.lastDate < y) h.streak = 0; h.doneToday = false; }
+      });
+      return o;
     }
-
-    let cloudCfg = loadCloudCfg();
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("woday_workspace_v2");
+        return normalize(raw ? JSON.parse(raw) : null);
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return normalize(null);
       }
     }
 
     let state = loadState();
 
+    function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      persist();
       render();
     }
 
     function resetDemoData() {
-      state = structuredClone(DEFAULT_STATE);
+      if (!confirm("Reset tasks, notes, events and inbox to the demo content? Your mail/WhatsApp connection settings are kept.")) return;
+      const conn = state.conn;
+      state = normalize(null);
+      state.conn = conn;
       saveState();
     }
 
@@ -710,127 +822,42 @@
       toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
     }
 
-    /* Cloud Modal & Supabase REST Helpers */
-    function openCloudModal() {
-      document.getElementById("sbUrlInput").value = cloudCfg.url || "";
-      document.getElementById("sbKeyInput").value = cloudCfg.key || "";
-      document.getElementById("sbWorkspaceInput").value = cloudCfg.workspaceId || "default";
-      document.getElementById("cloudModal").classList.add("open");
-    }
+    /* Natural language parser (English + German) */
+    const WEEKDAYS = { sunday: 0, sonntag: 0, monday: 1, montag: 1, tuesday: 2, dienstag: 2, wednesday: 3, mittwoch: 3, thursday: 4, donnerstag: 4, friday: 5, freitag: 5, saturday: 6, samstag: 6 };
+    function tokRe(words) { return new RegExp("(^|\\s)(?:" + words + ")(?=\\s|$|[.,!?])", "i"); }
 
-    function closeCloudModal() {
-      document.getElementById("cloudModal").classList.remove("open");
-    }
-
-    async function saveCloudConfig(syncNow) {
-      cloudCfg = {
-        url: document.getElementById("sbUrlInput").value.trim().replace(/\/+$/, ""),
-        key: document.getElementById("sbKeyInput").value.trim(),
-        workspaceId: (document.getElementById("sbWorkspaceInput").value.trim() || "default")
-      };
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
-      closeCloudModal();
-      showToast("Saved Supabase settings");
-      if (syncNow) await syncAllCloud();
-    }
-
-    function sbHeaders() {
-      return {
-        "apikey": cloudCfg.key,
-        "Authorization": `Bearer ${cloudCfg.key}`,
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=representation"
-      };
-    }
-
-    async function syncAllCloud() {
-      if (!cloudCfg.url || !cloudCfg.key) {
-        openCloudModal();
-        showToast("Enter your Supabase URL and key first");
-        return;
-      }
-
-      try {
-        // 1. Pull unprocessed automation items (Email / WhatsApp / Webhooks)
-        const qUrl = `${cloudCfg.url}/rest/v1/inbox_items?workspace_id=eq.${encodeURIComponent(cloudCfg.workspaceId)}&processed=eq.false&order=created_at.asc`;
-        const qRes = await fetch(qUrl, { headers: sbHeaders() });
-        if (!qRes.ok) throw new Error(`Inbox pull failed (${qRes.status})`);
-        const incoming = await qRes.json();
-
-        let pulledCount = 0;
-        for (const row of incoming) {
-          state.inbox.unshift({
-            id: "sb_" + row.id,
-            title: row.title,
-            list: row.list === "Personal" ? "Personal" : "Work",
-            tag: row.tag || row.source || "Synced",
-            date: row.due_date || todayISO(),
-            time: row.due_time || "12:00"
-          });
-          await fetch(`${cloudCfg.url}/rest/v1/inbox_items?id=eq.${encodeURIComponent(row.id)}`, {
-            method: "PATCH",
-            headers: sbHeaders(),
-            body: JSON.stringify({ processed: true })
-          });
-          pulledCount++;
-        }
-
-        // 2. Upsert current workspace state
-        const upRes = await fetch(`${cloudCfg.url}/rest/v1/workspace_state?on_conflict=workspace_id`, {
-          method: "POST",
-          headers: sbHeaders(),
-          body: JSON.stringify({
-            workspace_id: cloudCfg.workspaceId,
-            data: state,
-            updated_at: new Date().toISOString()
-          })
-        });
-        if (!upRes.ok) throw new Error(`State sync failed (${upRes.status})`);
-
-        saveState();
-        showToast(pulledCount ? `Synced + pulled ${pulledCount} Inbox item(s)` : "Synced with Supabase");
-      } catch (err) {
-        showToast(err.message || "Cloud sync error");
-      }
-    }
-
-    /* Natural language parser */
     function parseQuickInput(rawText) {
-      let text = rawText.trim();
-      let list = "Work";
-      let tag = "General";
-      let date = state.selectedDate || todayISO();
-      let time = "12:00";
+      let text = " " + rawText.trim() + " ";
+      let list = "Work", tag = "General", date = state.selectedDate || todayISO(), time = "";
+      const found = {};
+      const cut = m => { text = text.replace(m[0], " "); };
+      let m;
 
-      const listMatch = text.match(/@(work|personal)\b/i);
-      if (listMatch) {
-        list = listMatch[1][0].toUpperCase() + listMatch[1].slice(1).toLowerCase();
-        text = text.replace(listMatch[0], "");
+      if ((m = text.match(/@(work|personal|arbeit|privat)\b/i))) { list = /^p/i.test(m[1]) ? "Personal" : "Work"; found.list = true; cut(m); }
+      if ((m = text.match(/#([\wäöüÄÖÜß-]+)/))) { tag = m[1]; found.tag = true; cut(m); }
+
+      if ((m = text.match(tokRe("day after tomorrow|übermorgen")))) { date = offsetISO(2); found.date = true; cut(m); }
+      else if ((m = text.match(tokRe("tomorrow|morgen")))) { date = offsetISO(1); found.date = true; cut(m); }
+      else if ((m = text.match(tokRe("today|heute")))) { date = todayISO(); found.date = true; cut(m); }
+      else if ((m = text.match(/(^|\s)in\s+(\d{1,3})\s+(?:days?|tage|tagen)(?=\s|$|[.,!?])/i))) { date = offsetISO(Number(m[2])); found.date = true; cut(m); }
+      else if ((m = text.match(/(^|\s)(\d{4})-(\d{2})-(\d{2})(?=\s|$|[.,!?])/))) { date = `${m[2]}-${m[3]}-${m[4]}`; found.date = true; cut(m); }
+      else if ((m = text.match(/(^|\s)(\d{1,2})\.(\d{1,2})\.(\d{2,4})?(?=\s|$|[,!?])/)) && Number(m[3]) <= 12 && Number(m[2]) <= 31) {
+        let yy = m[4] ? (m[4].length === 2 ? 2000 + Number(m[4]) : Number(m[4])) : new Date().getFullYear();
+        let dt = new Date(yy, Number(m[3]) - 1, Number(m[2]));
+        if (!m[4] && isoOf(dt) < todayISO()) dt = new Date(yy + 1, Number(m[3]) - 1, Number(m[2]));
+        date = isoOf(dt); found.date = true; cut(m);
+      }
+      else if ((m = text.match(tokRe("(?:next |nächsten |am )?(" + Object.keys(WEEKDAYS).join("|") + ")")))) {
+        let diff = (WEEKDAYS[m[2].toLowerCase()] - new Date().getDay() + 7) % 7;
+        if (diff === 0) diff = 7;
+        date = offsetISO(diff); found.date = true; cut(m);
       }
 
-      const tagMatch = text.match(/#([a-zA-Z0-9_-]+)/);
-      if (tagMatch) {
-        tag = tagMatch[1];
-        text = text.replace(tagMatch[0], "");
-      }
-
-      if (/\btomorrow\b/i.test(text)) {
-        date = offsetISO(1);
-        text = text.replace(/\btomorrow\b/i, "");
-      } else if (/\btoday\b/i.test(text)) {
-        date = todayISO();
-        text = text.replace(/\btoday\b/i, "");
-      }
-
-      const timeMatch = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
-      if (timeMatch) {
-        const hh = timeMatch[1].padStart(2, "0");
-        time = `${hh}:${timeMatch[2]}`;
-        text = text.replace(timeMatch[0], "");
-      }
+      if ((m = text.match(/(^|\s)(?:um\s+|at\s+)?([01]?\d|2[0-3]):([0-5]\d)(?:\s*uhr)?(?=\s|$|[,!?])/i))) { time = m[2].padStart(2, "0") + ":" + m[3]; found.time = true; cut(m); }
+      else if ((m = text.match(/(^|\s)(?:um\s+|at\s+)?([01]?\d|2[0-3])\s*uhr(?=\s|$|[,!?])/i))) { time = m[2].padStart(2, "0") + ":00"; found.time = true; cut(m); }
 
       const cleanTitle = text.replace(/\s+/g, " ").trim() || rawText.trim();
-      return { title: cleanTitle, list, tag, date, time };
+      return { title: cleanTitle, list, tag, date, time, found };
     }
 
     function setView(view, opts = {}) {
@@ -871,7 +898,8 @@
       const h = state.habits.find(x => x.id === id);
       if (!h) return;
       h.doneToday = !h.doneToday;
-      h.streak += h.doneToday ? 1 : -1;
+      h.streak = Math.max(0, h.streak + (h.doneToday ? 1 : -1));
+      h.lastDate = todayISO();
       saveState();
     }
 
@@ -880,7 +908,8 @@
       const input = document.getElementById("inboxInput");
       const parsed = parseQuickInput(input.value);
       if (!parsed.title) return;
-      state.inbox.unshift({ id: "i_" + Date.now(), ...parsed });
+      const { found, ...rest } = parsed;
+      state.inbox.unshift({ id: "i_" + Date.now(), source: "manual", receivedAt: Date.now(), ...rest });
       input.value = "";
       saveState();
     }
@@ -894,16 +923,17 @@
         state.tasks.unshift({
           id: "t_" + Date.now(),
           title: item.title,
-          time: item.time || "12:00",
+          time: item.time || "",
           date: item.date || todayISO(),
           list: item.list || "Work",
           tag: item.tag || "General",
+          link: safeUrl(item.url),
           status: "todo",
           done: false
         });
       } else if (target === "note") {
         const noteId = "n_" + Date.now();
-        state.notes.unshift({ id: noteId, title: item.title, body: "" });
+        state.notes.unshift({ id: noteId, title: item.title, body: [item.from ? "From: " + item.from : "", item.snippet || "", item.url || ""].filter(Boolean).join("\n\n") });
         state.selectedNoteId = noteId;
         state.activeView = "notes";
       }
@@ -921,24 +951,89 @@
       });
     }
 
-    function addQuickTaskModal() {
-      const raw = prompt("New task (try 'Send deck @Work #Sales tomorrow 16:00'):");
-      if (!raw || !raw.trim()) return;
-      const parsed = parseQuickInput(raw);
-      state.tasks.unshift({ id: "t_" + Date.now(), ...parsed, status: "todo", done: false });
+    function addQuickTaskModal() { openTaskForm(); }
+
+    let formHandler = null;
+    function openForm(title, fields, onSave) {
+      document.getElementById("formTitle").textContent = title;
+      document.getElementById("formFields").innerHTML = fields.map(f => `
+        <label class="fld"><span>${escapeHTML(f.label)}</span>
+          ${f.type === "select"
+            ? `<select class="input" name="${f.key}">${f.options.map(o => `<option ${o === f.value ? "selected" : ""}>${escapeHTML(o)}</option>`).join("")}</select>`
+            : `<input class="input" name="${f.key}" type="${f.type || "text"}" value="${escapeAttr(f.value ?? "")}" placeholder="${escapeAttr(f.placeholder || "")}" />`}
+        </label>`).join("");
+      formHandler = onSave;
+      document.getElementById("formModal").classList.add("open");
+      document.querySelector("#formFields input").focus();
+    }
+    function submitForm(e) {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(e.target).entries());
+      if (formHandler && formHandler(v) !== false) closeForm();
+    }
+    function closeForm() { document.getElementById("formModal").classList.remove("open"); }
+
+    function openTaskForm(id) {
+      const t = id ? state.tasks.find(x => x.id === id) : null;
+      openForm(t ? "Edit task" : "New task", [
+        { key: "title", label: "Title", value: t ? t.title : "", placeholder: "e.g. Call Anna @Work #Sales tomorrow 14:30" },
+        { key: "date", label: "Date", type: "date", value: t ? t.date : (state.selectedDate || todayISO()) },
+        { key: "time", label: "Time", type: "time", value: t ? t.time : "" },
+        { key: "list", label: "List", type: "select", options: ["Work", "Personal"], value: t ? t.list : "Work" },
+        { key: "tag", label: "Tag", value: t ? t.tag : "" }
+      ], v => {
+        if (!v.title.trim()) return false;
+        if (t) {
+          Object.assign(t, { title: v.title.trim(), date: v.date || t.date, time: v.time, list: v.list, tag: v.tag.trim().replace(/^#/, "") });
+        } else {
+          const p = parseQuickInput(v.title), f = p.found;
+          state.tasks.unshift({
+            id: "t_" + Date.now(), title: p.title,
+            date: f.date ? p.date : (v.date || todayISO()), time: f.time ? p.time : v.time,
+            list: f.list ? p.list : v.list, tag: f.tag ? p.tag : v.tag.trim().replace(/^#/, ""),
+            status: "todo", done: false
+          });
+        }
+        saveState();
+      });
+    }
+
+    function openEventForm(id) {
+      const e0 = id ? state.events.find(x => x.id === id) : null;
+      openForm(e0 ? "Edit event" : "New event", [
+        { key: "title", label: "Title", value: e0 ? e0.title : "" },
+        { key: "date", label: "Date", type: "date", value: e0 ? e0.date : (state.selectedDate || todayISO()) },
+        { key: "time", label: "Time", type: "time", value: e0 ? e0.time : "09:00" },
+        { key: "location", label: "Location", value: e0 ? e0.location : "" }
+      ], v => {
+        if (!v.title.trim()) return false;
+        const data = { title: v.title.trim(), date: v.date || todayISO(), time: v.time, location: v.location.trim() };
+        if (e0) Object.assign(e0, data); else state.events.push({ id: "e_" + Date.now(), ...data });
+        saveState();
+      });
+    }
+
+    function deleteEvent(id) {
+      const idx = state.events.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const [removed] = state.events.splice(idx, 1);
       saveState();
+      showToast(`Deleted "${removed.title}"`, () => { state.events.splice(idx, 0, removed); saveState(); });
     }
 
     function toggleInbox() {
-      document.getElementById("app").classList.toggle("inbox-hidden");
+      document.getElementById("app").classList.toggle(window.innerWidth <= 980 ? "inbox-open" : "inbox-hidden");
     }
 
+    /* Export / Import */
     function exportJSON() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const copy = structuredClone(state);
+      copy.conn = { ...copy.conn, gmail: { ...copy.conn.gmail, connected: false }, feed: { ...copy.conn.feed, headers: "" } };
+      const blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `woday-backup-${todayISO()}.json`;
+      a.download = `yourday-backup-${todayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast("Exported workspace JSON");
@@ -951,7 +1046,7 @@
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          state = { ...DEFAULT_STATE, ...data };
+          const keep = state.conn; state = normalize(data); state.conn = keep;
           saveState();
           showToast("Imported workspace JSON");
         } catch {
@@ -962,6 +1057,249 @@
       e.target.value = "";
     }
 
+    /* ===== Connectors: Gmail check + Feed URL (WhatsApp / any mailbox) ===== */
+    const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+    const connStatus = { gmail: "", feed: "" };
+    let gToken = null, gTokenExp = 0, pollTimer = null, checking = false;
+
+    function setConnStatus(k, msg) { connStatus[k] = msg; const el = document.getElementById("st_" + k); if (el) el.textContent = msg; }
+    function safeUrl(u) { return /^https?:\/\//i.test(String(u || "")) ? String(u) : undefined; }
+
+    function ago(ms) {
+      if (!ms) return "";
+      const m = Math.round((Date.now() - ms) / 60000);
+      if (m < 1) return "just now";
+      if (m < 60) return m + " min ago";
+      const h = Math.round(m / 60);
+      return h < 24 ? h + " h ago" : new Date(ms).toLocaleDateString();
+    }
+
+    function toMs(v) {
+      if (v == null || v === "") return Date.now();
+      if (typeof v === "number" || /^\d+$/.test(v)) { const n = Number(v); return n < 1e12 ? n * 1000 : n; }
+      const t = Date.parse(v);
+      return isNaN(t) ? Date.now() : t;
+    }
+
+    function mapFeedItem(x, prefix, i) {
+      if (!x || typeof x !== "object") return null;
+      const body = String(x.snippet ?? x.body ?? x.text ?? "");
+      const raw = String(x.source || x.channel || x.type || "");
+      const source = /wa|whats/i.test(raw) ? "whatsapp" : /mail/i.test(raw) ? "email" : (prefix === "feed" ? "email" : "manual");
+      const title = String(x.title || x.subject || body.slice(0, 80) || "");
+      if (!title) return null;
+      const o = {
+        externalId: prefix + ":" + (x.id ?? x.externalId ?? x.message_id ?? (Date.now() + "_" + i)),
+        source, title, snippet: body,
+        from: x.from ?? x.sender ?? x.name ?? x.phone,
+        phone: x.phone ?? x.wa_id,
+        url: safeUrl(x.url ?? x.link),
+        receivedAt: toMs(x.received_at ?? x.timestamp ?? x.receivedAt ?? x.date),
+        list: x.list === "Personal" || x.list === "Work" ? x.list : undefined,
+        tag: x.tag,
+        date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : undefined,
+        time: x.time
+      };
+      Object.keys(o).forEach(k => (o[k] === undefined || o[k] === null) && delete o[k]);
+      return o;
+    }
+
+    function ingestItems(items) {
+      let n = 0;
+      items.sort((a, b) => a.receivedAt - b.receivedAt).forEach(it => {
+        if (state.seen.includes(it.externalId)) return;
+        state.seen.push(it.externalId);
+        const wa = it.source === "whatsapp";
+        state.inbox.unshift({
+          id: "i_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          list: wa ? "Personal" : "Work", tag: wa ? "WhatsApp" : "Email",
+          date: todayISO(), time: "", fresh: true, ...it
+        });
+        n++;
+      });
+      if (state.seen.length > 3000) state.seen = state.seen.slice(-2000);
+      if (n) {
+        showToast(`${n} new message${n > 1 ? "s" : ""} in Inbox`);
+        if ("Notification" in window && Notification.permission === "granted" && document.hidden) new Notification("YourDay", { body: `${n} new message${n > 1 ? "s" : ""}` });
+      }
+      return n;
+    }
+
+    function loadGIS() {
+      return new Promise((res, rej) => {
+        if (window.google && google.accounts && google.accounts.oauth2) return res();
+        const sc = document.createElement("script");
+        sc.src = "https://accounts.google.com/gsi/client";
+        sc.onload = res;
+        sc.onerror = () => rej(new Error("Could not load Google sign-in script"));
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function gmailToken(interactive) {
+      try { await loadGIS(); } catch { return false; }
+      return new Promise(resolve => {
+        const timer = setTimeout(() => resolve(false), 20000);
+        const done = ok => { clearTimeout(timer); resolve(ok); };
+        google.accounts.oauth2.initTokenClient({
+          client_id: state.conn.gmail.clientId,
+          scope: GMAIL_SCOPE,
+          prompt: interactive ? "" : "none",
+          callback: r => {
+            if (r.error) return done(false);
+            gToken = r.access_token;
+            gTokenExp = Date.now() + (Number(r.expires_in) - 60) * 1000;
+            state.conn.gmail.connected = true;
+            persist();
+            done(true);
+          },
+          error_callback: () => done(false)
+        }).requestAccessToken();
+      });
+    }
+
+    async function gmailApi(path) {
+      const r = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/" + path, { headers: { Authorization: "Bearer " + gToken } });
+      if (r.status === 401) { gToken = null; throw new Error("Gmail session expired"); }
+      if (!r.ok) throw new Error("Gmail answered " + r.status);
+      return r.json();
+    }
+
+    async function checkGmail() {
+      const c = state.conn.gmail;
+      if (!c.connected || !c.clientId) return 0;
+      if (!gToken || Date.now() > gTokenExp) {
+        if (!(await gmailToken(false))) { setConnStatus("gmail", "Session expired — open Mail & WhatsApp and click Connect Gmail"); return null; }
+      }
+      const q = encodeURIComponent(c.query || "in:inbox is:unread newer_than:7d");
+      const list = await gmailApi(`messages?maxResults=15&q=${q}`);
+      const ids = (list.messages || []).map(m => m.id).filter(id => !state.seen.includes("gmail:" + id));
+      const items = [];
+      for (const id of ids) {
+        const m = await gmailApi(`messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject`);
+        const h = n => ((m.payload && m.payload.headers || []).find(x => x.name.toLowerCase() === n) || {}).value || "";
+        const t = document.createElement("textarea"); t.innerHTML = m.snippet || "";
+        items.push({
+          externalId: "gmail:" + id, source: "email", title: h("subject") || "(no subject)",
+          from: h("from").replace(/<.*>/, "").replace(/"/g, "").trim() || h("from"),
+          snippet: t.value, url: `https://mail.google.com/mail/u/0/#inbox/${id}`,
+          receivedAt: Number(m.internalDate) || Date.now()
+        });
+      }
+      return ingestItems(items);
+    }
+
+    async function checkFeed() {
+      const f = state.conn.feed;
+      if (!f.url) return 0;
+      let headers = {};
+      try { headers = f.headers && f.headers.trim() ? JSON.parse(f.headers) : {}; } catch { throw new Error("Headers are not valid JSON"); }
+      const r = await fetch(f.url, { headers });
+      if (!r.ok) throw new Error("Feed answered " + r.status);
+      let data = await r.json();
+      if (!Array.isArray(data)) data = data.items || data.data || [data];
+      return ingestItems(data.slice(0, 50).map((x, i) => mapFeedItem(x, "feed", i)).filter(Boolean));
+    }
+
+    async function runChecks(manual) {
+      if (checking) return;
+      checking = true;
+      let total = 0;
+      const jobs = [["gmail", state.conn.gmail.connected, checkGmail], ["feed", !!state.conn.feed.url, checkFeed]];
+      for (const [k, on, fn] of jobs) {
+        if (!on) continue;
+        try {
+          const r = await fn();
+          if (r === null) continue;
+          total += r;
+          setConnStatus(k, "OK · checked " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+        } catch (e) {
+          setConnStatus(k, "Error: " + e.message + (e.message === "Failed to fetch" ? " (URL unreachable or blocked by CORS — see guide)" : ""));
+        }
+      }
+      checking = false;
+      if (total) saveState();
+      if (manual) showToast(!jobs.some(j => j[1]) ? "Nothing connected yet — open Mail & WhatsApp" : total ? `${total} new item(s)` : "No new messages");
+    }
+
+    function schedulePolling() {
+      clearInterval(pollTimer);
+      const m = Number(state.conn.interval) || 0;
+      if (m > 0) pollTimer = setInterval(() => runChecks(), m * 60000);
+    }
+
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && Number(state.conn.interval)) runChecks(); });
+
+    function openIntegrationsModal() {
+      const c = state.conn;
+      document.getElementById("gClientId").value = c.gmail.clientId;
+      document.getElementById("gQuery").value = c.gmail.query;
+      document.getElementById("fUrl").value = c.feed.url;
+      document.getElementById("fHeaders").value = c.feed.headers;
+      document.getElementById("cInterval").value = String(c.interval);
+      setConnStatus("gmail", connStatus.gmail || (c.gmail.connected ? "Connected" : "Not connected"));
+      setConnStatus("feed", connStatus.feed || (c.feed.url ? "Configured" : "Not configured"));
+      document.getElementById("integrationsModal").classList.add("open");
+    }
+
+    function closeIntegrationsModal() {
+      document.getElementById("integrationsModal").classList.remove("open");
+    }
+
+    function readConnFields() {
+      const c = state.conn;
+      c.gmail.clientId = document.getElementById("gClientId").value.trim();
+      c.gmail.query = document.getElementById("gQuery").value.trim() || "in:inbox is:unread newer_than:7d";
+      c.feed.url = document.getElementById("fUrl").value.trim();
+      c.feed.headers = document.getElementById("fHeaders").value.trim();
+      c.interval = Number(document.getElementById("cInterval").value) || 0;
+    }
+
+    async function connectGmailClick() {
+      readConnFields();
+      persist();
+      if (location.protocol === "file:") { setConnStatus("gmail", "Google blocks file:// — open the app via http://localhost or https:// (see guide)"); return; }
+      if (!state.conn.gmail.clientId) { setConnStatus("gmail", "Paste your Google Client ID first"); return; }
+      setConnStatus("gmail", "Waiting for Google …");
+      const ok = await gmailToken(true);
+      setConnStatus("gmail", ok ? "Connected" : "Cancelled or blocked — allow pop-ups and check the Client ID / authorised origin");
+      if (ok) { schedulePolling(); persist(); runChecks(true); }
+    }
+
+    function disconnectGmail() {
+      if (gToken && window.google && google.accounts) google.accounts.oauth2.revoke(gToken, () => {});
+      gToken = null;
+      state.conn.gmail.connected = false;
+      persist();
+      setConnStatus("gmail", "Disconnected");
+    }
+
+    async function saveConnSettings() {
+      readConnFields();
+      schedulePolling();
+      persist();
+      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+      closeIntegrationsModal();
+      await runChecks(true);
+    }
+
+    function ingestWebhookJson() {
+      const raw = document.getElementById("webhookJsonInput").value.trim();
+      if (!raw) return;
+      try {
+        const arr = JSON.parse(raw);
+        const items = (Array.isArray(arr) ? arr : [arr]).map((x, i) => mapFeedItem(x, "paste", i)).filter(Boolean);
+        const added = ingestItems(items);
+        document.getElementById("webhookJsonInput").value = "";
+        closeIntegrationsModal();
+        saveState();
+        showToast(`Added ${added} item(s) to Inbox`);
+      } catch {
+        showToast("Could not parse JSON array/object");
+      }
+    }
+
+    /* Quick Launcher */
     function openLauncher() {
       document.getElementById("launcherModal").classList.add("open");
       const inp = document.getElementById("launcherInput");
@@ -974,40 +1312,40 @@
       document.getElementById("launcherModal").classList.remove("open");
     }
 
-    function renderLauncherResults() {
+    let launcherEntries = [], launcherSel = 0;
+
+    function renderLauncherResults(keepSel) {
       const q = document.getElementById("launcherInput").value.trim().toLowerCase();
       const container = document.getElementById("launcherResults");
       const entries = [
         ...["today", "upcoming", "calendar", "tasks", "notes"].map(v => ({
-          label: "Go to " + v[0].toUpperCase() + v.slice(1),
-          meta: "View",
-          action: () => setView(v)
+          label: "Go to " + v[0].toUpperCase() + v.slice(1), meta: "View", action: () => setView(v)
         })),
-        ...state.tasks.map(t => ({
-          label: t.title,
-          meta: `Task · ${t.list}`,
-          action: () => setView("tasks")
-        })),
-        ...state.notes.map(n => ({
-          label: n.title,
-          meta: "Note",
-          action: () => { state.selectedNoteId = n.id; setView("notes"); }
-        }))
+        ...state.tasks.map(t => ({ label: t.title, meta: `Task · ${t.list}`, action: () => setView("tasks") })),
+        ...state.events.map(ev => ({ label: ev.title, meta: `Event · ${ev.date}`, action: () => { state.selectedDate = ev.date; state.calMonth = ev.date.slice(0, 7); setView("calendar"); } })),
+        ...state.notes.map(n => ({ label: n.title, meta: "Note", action: () => { state.selectedNoteId = n.id; setView("notes"); } }))
       ].filter(item => !q || item.label.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q));
 
-      container.innerHTML = entries.slice(0, 12).map((item, idx) => `
-        <button class="modal-row" data-idx="${idx}">
+      launcherEntries = entries.slice(0, 12);
+      if (!keepSel) launcherSel = 0;
+      container.innerHTML = launcherEntries.map((item, idx) => `
+        <button class="modal-row ${idx === launcherSel ? "sel" : ""}" data-idx="${idx}">
           <span>${escapeHTML(item.label)}</span>
           <span class="tag-chip">${escapeHTML(item.meta)}</span>
         </button>
       `).join("") || `<div style="padding:12px;color:var(--text-muted);font-size:13px;">No matches found.</div>`;
+      container.querySelectorAll(".modal-row").forEach((btn, idx) => { btn.onclick = () => runLauncher(idx); });
+    }
 
-      container.querySelectorAll(".modal-row").forEach((btn, idx) => {
-        btn.onclick = () => {
-          entries[idx].action();
-          closeLauncher();
-        };
-      });
+    function runLauncher(i) {
+      const e = launcherEntries[i];
+      if (e) { closeLauncher(); e.action(); }
+    }
+
+    function launcherKey(ev) {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); launcherSel = Math.min(launcherSel + 1, launcherEntries.length - 1); renderLauncherResults(true); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); launcherSel = Math.max(launcherSel - 1, 0); renderLauncherResults(true); }
+      else if (ev.key === "Enter") { ev.preventDefault(); runLauncher(launcherSel); }
     }
 
     document.addEventListener("keydown", e => {
@@ -1017,7 +1355,8 @@
         modal.classList.contains("open") ? closeLauncher() : openLauncher();
       } else if (e.key === "Escape") {
         closeLauncher();
-        closeCloudModal();
+        closeIntegrationsModal();
+        closeForm();
       }
     });
 
@@ -1026,20 +1365,21 @@
     }
 
     function waLinkFor(title) {
-      return `https://api.whatsapp.com/send?text=${encodeURIComponent(title)}`;
+      return `https://wa.me/?text=${encodeURIComponent(title)}`;
     }
 
+    /* Render Functions */
     function renderSidebar() {
       const navItems = [
         { id: "today", icon: "☀️", label: "Today", count: state.tasks.filter(t => t.date === todayISO() && !t.done).length },
-        { id: "upcoming", icon: "🗓️", label: "Upcoming", count: state.tasks.filter(t => t.date > todayISO() && !t.done).length },
+        { id: "upcoming", icon: "🗓️", label: "Upcoming", count: state.tasks.filter(t => t.date >= todayISO() && !t.done).length },
         { id: "calendar", icon: "📅", label: "Calendar", count: state.events.length },
         { id: "tasks", icon: "✅", label: "Tasks", count: state.tasks.filter(t => !t.done).length },
         { id: "notes", icon: "📝", label: "Notes", count: state.notes.length }
       ];
 
       document.getElementById("mainNav").innerHTML = navItems.map(n => `
-        <button class="nav-item ${state.activeView === n.id && !state.activeFilterList && !state.activeFilterTag ? "active" : ""}" onclick="setView('${n.id}')">
+        <button class="nav-item ${state.activeView === n.id && !state.activeFilterList && !state.activeFilterTag ? "active" : ""}" onclick="setView(${jsArg(n.id)})">
           <span class="nav-item-left"><span>${n.icon}</span><span>${n.label}</span></span>
           <span class="badge">${n.count}</span>
         </button>
@@ -1051,54 +1391,91 @@
       ];
 
       document.getElementById("listNav").innerHTML = lists.map(l => `
-        <button class="nav-item ${state.activeFilterList === l.name ? "active" : ""}" onclick="setView('tasks', { list: '${l.name}' })">
+        <button class="nav-item ${state.activeFilterList === l.name ? "active" : ""}" onclick="setView('tasks', { list: ${jsArg(l.name)} })">
           <span class="nav-item-left"><span class="dot" style="background:${l.color}"></span><span>${l.name}</span></span>
         </button>
       `).join("");
 
       const tags = [...new Set(state.tasks.map(t => t.tag).filter(Boolean))];
       document.getElementById("tagNav").innerHTML = tags.map(tag => `
-        <button class="nav-item ${state.activeFilterTag === tag ? "active" : ""}" onclick="setView('tasks', { tag: '${escapeAttr(tag)}' })">
+        <button class="nav-item ${state.activeFilterTag === tag ? "active" : ""}" onclick="setView('tasks', { tag: ${jsArg(tag)} })">
           <span class="nav-item-left"><span style="color:var(--text-muted)">#</span><span>${escapeHTML(tag)}</span></span>
         </button>
       `).join("");
     }
 
+    function setInboxFilter(k) { state.inboxFilter = k; saveState(); }
+    function markInboxRead() { state.inbox.forEach(i => delete i.fresh); saveState(); }
+
+    function renderBottomNav() {
+      const items = [["today", "☀️", "Today"], ["upcoming", "🗓️", "Upcoming"], ["calendar", "📅", "Calendar"], ["tasks", "✅", "Tasks"], ["notes", "📝", "Notes"]];
+      document.getElementById("bottomNav").innerHTML = items.map(([id, ic, l]) =>
+        `<button class="${state.activeView === id ? "active" : ""}" onclick="setView(${jsArg(id)})"><span>${ic}</span>${l}</button>`).join("")
+        + `<button onclick="toggleInbox()"><span>📥</span>Inbox ${state.inbox.length}</button>`;
+    }
+
     function renderInbox() {
-      document.getElementById("inboxCount").textContent = state.inbox.length;
+      const all = state.inbox, f = state.inboxFilter || "all";
+      const src = i => i.source || "manual";
+      const fresh = all.filter(i => i.fresh).length;
+      document.getElementById("inboxCount").textContent = all.length;
+      document.title = (fresh ? `(${fresh}) ` : "") + "YourDay — Workspace";
+      const chips = [["all", "All", all.length], ["email", "✉️ Mail", all.filter(i => src(i) === "email").length],
+        ["whatsapp", "💬 WhatsApp", all.filter(i => src(i) === "whatsapp").length], ["manual", "✍️ Own", all.filter(i => src(i) === "manual").length]];
+      document.getElementById("inboxFilters").innerHTML = chips.map(([k, l, n]) =>
+        `<button class="chip ${f === k ? "on" : ""}" onclick="setInboxFilter(${jsArg(k)})">${l} ${n}</button>`).join("")
+        + (fresh ? `<button class="chip" onclick="markInboxRead()">Mark read</button>` : "");
+
+      const list = all.filter(i => f === "all" || src(i) === f).sort((a, b) => (b.receivedAt || 0) - (a.receivedAt || 0));
       const listEl = document.getElementById("inboxList");
-      if (!state.inbox.length) {
+      if (!list.length) {
         listEl.innerHTML = `<div style="color:var(--text-muted);font-size:12.5px;text-align:center;padding:20px 8px;">Inbox is clear.</div>`;
         return;
       }
-      listEl.innerHTML = state.inbox.map(item => `
-        <div class="inbox-item">
-          <div style="font-weight:500;">${escapeHTML(item.title)}</div>
-          <div style="font-size:11.5px;color:var(--text-muted);">${escapeHTML(item.list)} · #${escapeHTML(item.tag || "General")} · ${escapeHTML(item.date || todayISO())}</div>
-          <div class="inbox-actions">
-            <button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="promoteInbox('${item.id}', 'today')">→ Task</button>
-            <button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="promoteInbox('${item.id}', 'note')">→ Note</button>
-            <a class="link-chip" href="${waLinkFor(item.title)}" target="_blank" rel="noopener">WA</a>
-            <button class="del-btn" onclick="deleteInbox('${item.id}')">✕</button>
+      const icon = { email: "✉️", whatsapp: "💬", manual: "✍️" };
+      listEl.innerHTML = list.map(item => {
+        const phone = String(item.phone || "").replace(/\D/g, "");
+        const link = safeUrl(item.url);
+        const waBtn = src(item) === "whatsapp" && phone
+          ? `<a class="link-chip" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">Reply</a>`
+          : `<a class="link-chip" href="${waLinkFor(item.title)}" target="_blank" rel="noopener noreferrer">WA</a>`;
+        return `
+        <div class="inbox-item ${item.fresh ? "fresh" : ""}">
+          <div class="inbox-top">
+            <span>${icon[src(item)] || "✍️"} ${escapeHTML(item.from || "")} ${item.fresh ? `<span class="new-pill">new</span>` : ""}</span>
+            <span>${escapeHTML(ago(item.receivedAt) || item.date || "")}</span>
           </div>
-        </div>
-      `).join("");
+          <div style="font-weight:500;">${escapeHTML(item.title)}</div>
+          ${item.snippet && item.snippet !== item.title ? `<div class="snip">${escapeHTML(item.snippet)}</div>` : ""}
+          <div style="font-size:11.5px;color:var(--text-muted);">${escapeHTML(item.list || "Work")} · #${escapeHTML(item.tag || "General")}</div>
+          <div class="inbox-actions">
+            <button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="promoteInbox(${jsArg(item.id)}, 'today')">→ Task</button>
+            <button class="btn" style="padding:3px 8px;font-size:11.5px;" onclick="promoteInbox(${jsArg(item.id)}, 'note')">→ Note</button>
+            ${link ? `<a class="link-chip" href="${escapeAttr(link)}" target="_blank" rel="noopener noreferrer">Open</a>` : ""}
+            ${waBtn}
+            <button class="del-btn" aria-label="Dismiss" onclick="deleteInbox(${jsArg(item.id)})">✕</button>
+          </div>
+        </div>`;
+      }).join("");
     }
 
-    function renderTaskRow(t) {
+    function renderTaskRow(t, showDate) {
       return `
         <div class="item-row">
           <div class="item-left">
-            <button class="check-btn ${t.done ? "done" : ""}" onclick="toggleTask('${t.id}')">${t.done ? "✓" : ""}</button>
+            <button aria-label="Toggle done" class="check-btn ${t.done ? "done" : ""}" onclick="toggleTask(${jsArg(t.id)})">${t.done ? "✓" : ""}</button>
             <div class="item-title ${t.done ? "done" : ""}">${escapeHTML(t.title)}</div>
           </div>
           <div class="item-meta">
+            ${showDate === true ? `<span>${escapeHTML(t.date)}</span>` : ""}
             ${t.time ? `<span>${escapeHTML(t.time)}</span>` : ""}
             <span class="tag-chip">${escapeHTML(t.list)}</span>
             ${t.tag ? `<span class="tag-chip">#${escapeHTML(t.tag)}</span>` : ""}
             <a class="link-chip" href="${mailLinkFor(t.title)}" title="Draft Email">Mail</a>
             <a class="link-chip" href="${waLinkFor(t.title)}" target="_blank" rel="noopener" title="Share via WhatsApp">WA</a>
-            <button class="del-btn" onclick="deleteTask('${t.id}')">✕</button>
+            ${t.link ? `<a class="link-chip" href="${escapeAttr(t.link)}" target="_blank" rel="noopener noreferrer">Source</a>` : ""}
+            <button class="del-btn" aria-label="Edit task" onclick="openTaskForm(${jsArg(t.id)})">✎</button>
+            <button class="del-btn" aria-label="Delete task" onclick="deleteTask(${jsArg(t.id)})">✕</button>
           </div>
         </div>
       `;
@@ -1114,7 +1491,7 @@
       const days = Array.from({ length: 7 }, (_, i) => {
         const d = new Date(monday);
         d.setDate(monday.getDate() + i);
-        const iso = d.toISOString().slice(0, 10);
+        const iso = isoOf(d);
         return {
           iso,
           dow: d.toLocaleDateString(undefined, { weekday: "short" }),
@@ -1124,7 +1501,8 @@
       });
 
       const activeDate = state.selectedDate || todayISO();
-      const dayTasks = state.tasks.filter(t => t.date === activeDate);
+      const dayTasks = state.tasks.filter(t => t.date === activeDate).sort(byTime);
+      const overdue = state.tasks.filter(t => t.date < todayISO() && !t.done).sort(byTime);
       const dayEvents = state.events.filter(e => e.date === activeDate);
       const doneCount = dayTasks.filter(t => t.done).length;
 
@@ -1132,7 +1510,7 @@
         <div class="card">
           <div class="week-strip">
             ${days.map(d => `
-              <button class="day-pill ${d.isToday ? "today" : ""} ${activeDate === d.iso ? "selected" : ""}" onclick="state.selectedDate='${d.iso}'; saveState();">
+              <button class="day-pill ${d.isToday ? "today" : ""} ${activeDate === d.iso ? "selected" : ""}" onclick="state.selectedDate=${jsArg(d.iso)}; saveState();">
                 <div class="dow">${d.dow}</div>
                 <div class="dom">${d.dom}</div>
               </button>
@@ -1144,6 +1522,12 @@
           <span><strong>${dayTasks.length - doneCount}</strong> tasks remaining and <strong>${dayEvents.length}</strong> events on ${activeDate}.</span>
           <span class="pill-tag">${doneCount}/${dayTasks.length} completed</span>
         </div>
+
+        ${overdue.length ? `
+        <div>
+          <div class="section-header"><span class="section-title" style="color:#f87171;">Overdue</span></div>
+          <div class="item-list">${overdue.map(t => renderTaskRow(t, true)).join("")}</div>
+        </div>` : ""}
 
         <div>
           <div class="section-header"><span class="section-title">Events</span></div>
@@ -1169,7 +1553,7 @@
             <button class="btn" onclick="addQuickTaskModal()">+ Add Task</button>
           </div>
           <div class="item-list">
-            ${dayTasks.length ? dayTasks.map(renderTaskRow).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">No tasks for this day.</div>`}
+            ${dayTasks.length ? dayTasks.map(t => renderTaskRow(t)).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">No tasks for this day.</div>`}
           </div>
         </div>
       `;
@@ -1177,70 +1561,72 @@
 
     function renderUpcomingView() {
       document.getElementById("viewTitle").textContent = "Upcoming";
-      const upcoming = state.tasks
-        .filter(t => t.date >= todayISO())
-        .sort((a, b) => a.date.localeCompare(b.date));
-
+      const upcoming = state.tasks.filter(t => t.date >= todayISO() && !t.done).sort(byTime);
       return `
         <div class="section-header">
           <span class="section-title">Scheduled Tasks</span>
-          <button class="btn" onclick="addQuickTaskModal()">+ Add Task</button>
+          <button class="btn" onclick="openTaskForm()">+ Add Task</button>
         </div>
         <div class="item-list">
-          ${upcoming.length ? upcoming.map(t => `
-            <div class="item-row">
-              <div class="item-left">
-                <button class="check-btn ${t.done ? "done" : ""}" onclick="toggleTask('${t.id}')">${t.done ? "✓" : ""}</button>
-                <span class="item-title ${t.done ? "done" : ""}">${escapeHTML(t.title)}</span>
-              </div>
-              <div class="item-meta">
-                <span>${escapeHTML(t.date)}</span>
-                <span class="tag-chip">${escapeHTML(t.list)}</span>
-              </div>
-            </div>
-          `).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">Nothing upcoming.</div>`}
+          ${upcoming.length ? upcoming.map(t => renderTaskRow(t, true)).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">Nothing upcoming.</div>`}
         </div>
       `;
+    }
+
+    function pickDay(iso) { state.selectedDate = iso; state.calMonth = iso.slice(0, 7); saveState(); }
+    function shiftMonth(n) {
+      const [Y, M] = (state.calMonth || (state.selectedDate || todayISO()).slice(0, 7)).split("-").map(Number);
+      state.calMonth = isoOf(new Date(Y, M - 1 + n, 1)).slice(0, 7);
+      saveState();
+    }
+
+    function renderEventRow(ev) {
+      return `
+        <div class="item-row">
+          <div class="item-left"><span style="color:var(--sky);">◆</span><span class="item-title">${escapeHTML(ev.title)}</span></div>
+          <div class="item-meta">
+            <span>${escapeHTML(ev.time || "")}</span>
+            ${ev.location ? `<span class="tag-chip">${escapeHTML(ev.location)}</span>` : ""}
+            <button class="del-btn" aria-label="Edit event" onclick="openEventForm(${jsArg(ev.id)})">✎</button>
+            <button class="del-btn" aria-label="Delete event" onclick="deleteEvent(${jsArg(ev.id)})">✕</button>
+          </div>
+        </div>`;
     }
 
     function renderCalendarView() {
       document.getElementById("viewTitle").textContent = "Calendar";
+      const sel = state.selectedDate || todayISO();
+      const [Y, M] = (state.calMonth || sel.slice(0, 7)).split("-").map(Number);
+      const first = new Date(Y, M - 1, 1), lead = (first.getDay() + 6) % 7, dim = new Date(Y, M, 0).getDate();
+      const cells = Array.from({ length: lead }, () => "<div></div>");
+      for (let d = 1; d <= dim; d++) {
+        const iso = isoOf(new Date(Y, M - 1, d));
+        const ne = state.events.some(e => e.date === iso), nt = state.tasks.some(t => t.date === iso && !t.done);
+        cells.push(`<button class="cal-cell ${iso === todayISO() ? "today" : ""} ${iso === sel ? "selected" : ""}" onclick="pickDay(${jsArg(iso)})"><span>${d}</span><span class="cal-dots">${ne ? `<i style="background:var(--sky)"></i>` : ""}${nt ? `<i style="background:var(--accent)"></i>` : ""}</span></button>`);
+      }
+      const evs = state.events.filter(e => e.date === sel).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+      const tks = state.tasks.filter(t => t.date === sel).sort(byTime);
       return `
-        <div class="section-header">
-          <span class="section-title">All Events</span>
-          <button class="btn" onclick="addEventPrompt()">+ New Event</button>
+        <div class="card">
+          <div class="section-header">
+            <button class="btn" onclick="shiftMonth(-1)" aria-label="Previous month">‹</button>
+            <span class="section-title">${escapeHTML(first.toLocaleDateString(undefined, { month: "long", year: "numeric" }))}</span>
+            <button class="btn" onclick="shiftMonth(1)" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-grid">
+            ${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="cal-dow">${d}</div>`).join("")}
+            ${cells.join("")}
+          </div>
         </div>
-        <div class="item-list">
-          ${state.events.map(ev => `
-            <div class="item-row">
-              <div class="item-left">
-                <span style="color:var(--sky);">◆</span>
-                <div>
-                  <div class="item-title">${escapeHTML(ev.title)}</div>
-                  <div style="font-size:12px;color:var(--text-muted);">${escapeHTML(ev.date)} at ${escapeHTML(ev.time)}</div>
-                </div>
-              </div>
-              <div class="item-meta">
-                <span class="tag-chip">${escapeHTML(ev.location)}</span>
-                <button class="del-btn" onclick="state.events = state.events.filter(x => x.id !== '${ev.id}'); saveState();">✕</button>
-              </div>
-            </div>
-          `).join("")}
+        <div>
+          <div class="section-header"><span class="section-title">${escapeHTML(sel)}</span><button class="btn" onclick="openEventForm()">+ Event</button></div>
+          <div class="item-list">
+            ${evs.map(renderEventRow).join("")}
+            ${tks.map(t => renderTaskRow(t)).join("")}
+            ${evs.length || tks.length ? "" : `<div class="card" style="color:var(--text-muted);font-size:13px;">Nothing on this day.</div>`}
+          </div>
         </div>
       `;
-    }
-
-    function addEventPrompt() {
-      const title = prompt("Event title:");
-      if (!title || !title.trim()) return;
-      state.events.push({
-        id: "e_" + Date.now(),
-        title: title.trim(),
-        date: todayISO(),
-        time: "16:00",
-        location: "Calendar"
-      });
-      saveState();
     }
 
     function renderTasksView() {
@@ -1281,7 +1667,7 @@
                     <div style="font-weight:500;">${escapeHTML(t.title)}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                       <span class="tag-chip">${escapeHTML(t.list)}</span>
-                      <select class="input" style="width:auto;padding:3px 6px;font-size:11.5px;" onchange="setTaskStatus('${t.id}', this.value)">
+                      <select class="input" style="width:auto;padding:3px 6px;font-size:11.5px;" onchange="setTaskStatus(${jsArg(t.id)}, this.value)">
                         <option value="todo" ${col.key === "todo" ? "selected" : ""}>To Do</option>
                         <option value="doing" ${col.key === "doing" ? "selected" : ""}>Doing</option>
                         <option value="done" ${col.key === "done" ? "selected" : ""}>Done</option>
@@ -1301,7 +1687,7 @@
             ${state.habits.map(h => `
               <div class="item-row">
                 <div class="item-left">
-                  <button class="check-btn ${h.doneToday ? "done" : ""}" onclick="toggleHabit('${h.id}')">${h.doneToday ? "✓" : ""}</button>
+                  <button aria-label="Toggle done" class="check-btn ${h.doneToday ? "done" : ""}" onclick="toggleHabit(${jsArg(h.id)})">${h.doneToday ? "✓" : ""}</button>
                   <span class="item-title">${escapeHTML(h.title)}</span>
                 </div>
                 <div class="item-meta">
@@ -1313,7 +1699,7 @@
         `;
       }
 
-      return tabsHtml + `<div class="item-list">${filtered.length ? filtered.map(renderTaskRow).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">No matching tasks.</div>`}</div>`;
+      return tabsHtml + `<div class="item-list">${filtered.length ? [...filtered].sort(byTime).map(t => renderTaskRow(t)).join("") : `<div class="card" style="color:var(--text-muted);font-size:13px;">No matching tasks.</div>`}</div>`;
     }
 
     function renderNotesView() {
@@ -1322,25 +1708,34 @@
 
       return `
         <div style="display:flex;justify-content:flex-end;">
-          <button class="btn" onclick="createNote()">+ New Note</button>
+          <span style="display:flex;gap:6px;"><button class="btn" onclick="deleteNote()">Delete note</button><button class="btn" onclick="createNote()">+ New Note</button></span>
         </div>
         <div class="notes-layout">
           <div class="card" style="display:flex;flex-direction:column;gap:4px;padding:10px;">
             ${state.notes.map(n => `
-              <button class="note-item ${activeNote && n.id === activeNote.id ? "active" : ""}" onclick="state.selectedNoteId='${n.id}'; saveState();">
-                <span style="font-size:13.5px;font-weight:500;">${escapeHTML(n.title || "Untitled")}</span>
-                <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML((n.body || "").split("\n")[0] || "Empty note")}</span>
+              <button data-nid="${escapeAttr(n.id)}" class="note-item ${activeNote && n.id === activeNote.id ? "active" : ""}" onclick="state.selectedNoteId=${jsArg(n.id)}; saveState();">
+                <span class="nt-title" style="font-size:13.5px;font-weight:500;">${escapeHTML(n.title || "Untitled")}</span>
+                <span class="nt-prev" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML((n.body || "").split("\n")[0] || "Empty note")}</span>
               </button>
             `).join("")}
           </div>
           <div class="card">
             ${activeNote ? `
-              <input class="note-editor-title" value="${escapeAttr(activeNote.title)}" oninput="updateNoteField('${activeNote.id}', 'title', this.value)" placeholder="Note title..." />
-              <textarea class="note-editor-body" oninput="updateNoteField('${activeNote.id}', 'body', this.value)" placeholder="Start writing...">${escapeHTML(activeNote.body)}</textarea>
+              <input class="note-editor-title" value="${escapeAttr(activeNote.title)}" oninput="updateNoteField(${jsArg(activeNote.id)}, 'title', this.value)" placeholder="Note title..." />
+              <textarea class="note-editor-body" oninput="updateNoteField(${jsArg(activeNote.id)}, 'body', this.value)" placeholder="Start writing...">${escapeHTML(activeNote.body)}</textarea>
             ` : `<div style="color:var(--text-muted);">No notes yet.</div>`}
           </div>
         </div>
       `;
+    }
+
+    function deleteNote() {
+      const i = state.notes.findIndex(n => n.id === state.selectedNoteId);
+      if (i < 0) return;
+      const [r] = state.notes.splice(i, 1);
+      state.selectedNoteId = (state.notes[0] || {}).id || null;
+      saveState();
+      showToast(`Deleted "${r.title || "Untitled"}"`, () => { state.notes.splice(i, 0, r); state.selectedNoteId = r.id; saveState(); });
     }
 
     function createNote() {
@@ -1354,12 +1749,18 @@
       const n = state.notes.find(x => x.id === id);
       if (!n) return;
       n[field] = value;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      persist();
       renderSidebar();
+      const el = document.querySelector(`.note-item[data-nid="${CSS.escape(id)}"]`);
+      if (el) {
+        el.querySelector(".nt-title").textContent = n.title || "Untitled";
+        el.querySelector(".nt-prev").textContent = (n.body || "").split("\n")[0] || "Empty note";
+      }
     }
 
     function render() {
       renderSidebar();
+      renderBottomNav();
       renderInbox();
       const vc = document.getElementById("viewContainer");
 
@@ -1379,13 +1780,17 @@
         .replace(/"/g, "&quot;");
     }
 
+    const jsArg = v => escapeHTML(JSON.stringify(v));
+
     function escapeAttr(str = "") {
       return escapeHTML(str).replace(/'/g, "&#39;");
     }
 
     render();
+    if (state.conn.gmail.connected || state.conn.feed.url) {
+      schedulePolling();
+      setTimeout(() => runChecks(), 1500);
+    }
   </script>
 </body>
 </html>
-
-Would you like a concrete automation recipe next—for example, how to forward specific emails or WhatsApp messages into inbox_items?
